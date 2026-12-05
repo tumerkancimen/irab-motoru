@@ -2,7 +2,11 @@
 // Gemini anahtarı burada (Secret olarak) saklanır; ziyaretçi anahtar girmez.
 // Gerekli Secret: GEMINI_API_KEY
 
-const ALLOWED_ORIGIN = 'https://tumerkancimen.github.io';
+const ALLOWED_ORIGINS = [
+  'https://tumerkancimen.com',
+  'https://www.tumerkancimen.com',
+  'https://tumerkancimen.github.io'
+];
 const MODELS = {
   quick: 'gemini-3.5-flash-lite',
   default: 'gemini-3.5-flash',
@@ -29,12 +33,12 @@ function json(obj, status, origin) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('origin') || '';
-    const okOrigin = origin === ALLOWED_ORIGIN;
+    const okOrigin = ALLOWED_ORIGINS.includes(origin);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: okOrigin ? 204 : 403, headers: okOrigin ? cors(origin) : {} });
     }
-    if (!okOrigin) return json({ error: { message: 'İzin verilmeyen kaynak.' } }, 403, ALLOWED_ORIGIN);
+    if (!okOrigin) return json({ error: { message: 'İzin verilmeyen kaynak: ' + origin } }, 403, ALLOWED_ORIGINS[0]);
     if (request.method !== 'POST') return json({ error: { message: 'Yalnızca POST.' } }, 405, origin);
     if (!env.GEMINI_API_KEY) return json({ error: { message: 'Sunucuda GEMINI_API_KEY tanımlı değil.' } }, 500, origin);
 
