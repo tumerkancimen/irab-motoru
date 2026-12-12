@@ -26,6 +26,7 @@
   --radius:18px;--shadow:0 1px 0 rgba(255,255,255,.75) inset,0 8px 24px -16px rgba(8,26,19,.28);
   --ar:"Noto Naskh Arabic","Amiri",serif;
   --ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Source Serif 4",Georgia,serif;
   color-scheme:light dark;
 }
@@ -38,6 +39,7 @@
   --p0:#8fb8f5;--p1:#ebb178;--p2:#72d9a8;--p3:#e6c86e;--p4:#f29883;--p5:#b5a7f2;
 }}
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;overflow-x:clip;max-width:100%}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
@@ -71,16 +73,20 @@ a{color:var(--accent)}
 }
 .hero>h1,.hero>.orn,.hero>.sub,.hero>.by{max-width:920px;margin-left:auto;margin-right:auto}
 .hero h1{
-  font-family:var(--serif);font-weight:600;color:var(--hero-ink);
-  letter-spacing:-.01em;line-height:1.08;font-size:clamp(2.1rem,7vw,3.8rem);
+  font-family:var(--serif);font-weight:700;color:var(--hero-ink);
+  letter-spacing:-.01em;line-height:1.12;font-size:clamp(2.1rem,6.5vw,3.5rem);
   margin:0;text-shadow:0 2px 24px rgba(0,0,0,.45);
 }
-.hero h1 .t2{font-style:italic;font-weight:600;color:var(--hero-gold)}
+.hero h1 .t2{font-style:normal;font-weight:700;color:var(--hero-gold)}
 .hero h1 small{
-  display:block;margin-top:.55em;font:700 clamp(.875rem,2.2vw,1rem)/1.4 var(--sans);
-  letter-spacing:.2em;text-transform:uppercase;color:var(--hero-muted);
+  display:block;margin-top:.6em;font:600 clamp(.85rem,2vw,.98rem)/1.45 var(--ui);
+  letter-spacing:.18em;text-transform:uppercase;color:var(--hero-muted);
 }
-.hero h1 small .ar-sub{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:1.25em;color:var(--hero-gold)}
+.hero h1 .ar-sub{
+  display:block;margin-top:.22em;font-family:var(--ar);font-weight:400;
+  font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.5;letter-spacing:0;
+  text-transform:none;color:var(--hero-gold);
+}
 .orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 6px;max-width:340px;color:var(--hero-gold)}
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--hero-gold))}
 .orn::after{background:linear-gradient(90deg,var(--hero-gold),transparent)}
@@ -159,7 +165,7 @@ details.key input{flex:1 1 240px;min-width:0}
 .rel-chip .ar-inline{font-size:1.1rem;color:var(--accent);font-weight:700}
 
 .word{display:flex;flex-direction:column;gap:10px}
-.word h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.word h3{margin:0;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .word h3 .ar{font-family:var(--ar);font-size:1.95rem;direction:rtl;font-weight:700;line-height:1.7}
 .parts{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .part{border:1px solid var(--line);border-radius:12px;padding:7px 11px;min-width:86px;text-align:center;border-top:4px solid var(--c);background:var(--bg)}
@@ -184,16 +190,18 @@ h2{font-family:var(--serif);font-size:1.2rem;margin:0 0 6px;color:var(--accent)}
 footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:14px;line-height:1.6}
 footer a{color:var(--accent);font-weight:600;text-decoration:none}
 footer a:hover{text-decoration:underline}
-@media (max-width:560px){
-  .brandbar .in{padding:8px 12px;gap:8px}
+@media (max-width:640px){
+  .brandbar .in{padding:8px 12px;gap:8px;flex-wrap:wrap}
+  .brand{flex:1 1 auto}
   .brand small{display:none}
-  .brand b{font-size:.95rem;white-space:nowrap}
+  .brand b{font-size:.96rem}
   .brandlogo{width:34px;height:34px}
-  .eco-links a{padding:4px 9px;font-size:.78rem;min-height:34px}
-  .hero{padding:22px 14px 18px}
-  .hero h1{font-size:clamp(1.8rem,7.2vw,2.3rem)}
-  .hero .orn{margin:8px auto 4px}
-  .hero .sub{font-size:.9rem}
+  .eco-links{margin-inline-start:0;gap:6px}
+  .eco-links a{padding:4px 10px;font-size:.78rem;min-height:34px}
+  .hero{padding:24px 14px 20px}
+  .hero h1{font-size:clamp(1.8rem,7vw,2.3rem)}
+  .hero .orn{margin:10px auto 6px}
+  .hero .sub{font-size:.92rem}
   th{width:38%}
 }
 </style>
@@ -207,13 +215,13 @@ footer a:hover{text-decoration:underline}
         <span><b>Aibic İ'râb Motoru</b><small>Sarf · Nahiv · Belâgat</small></span>
       </a>
       <nav class="eco-links" aria-label="Aibic ekosistemi">
-        <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS Kütüphanesi ↗</a>
+        <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS ↗</a>
         <a href="https://tumerkancimen.com/">tumerkancimen.com ↗</a>
       </nav>
     </div>
   </div>
   <div class="hero">
-    <h1><span class="t1">Aibic</span> <em class="t2">İ'râb Motoru</em><small><span class="ar-sub" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span> · Sarf · Nahiv · Belâgat</small></h1>
+    <h1><span class="t1">Aibic</span> <span class="t2">İ'râb Motoru</span><span class="ar-sub" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span><small>Sarf · Nahiv · Semantik · Belâgat</small></h1>
     <div class="orn"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M20 1l7 7-7 7-7-7z"/><path d="M20 5l3 3-3 3-3-3z" fill="#07140f"/><path d="M8 5l3 3-3 3-3-3zM32 5l3 3-3 3-3-3z"/></svg></div>
     <p class="sub">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.</p>
     <p class="by">Hazırlayan: Tümerkan Çimen</p>
