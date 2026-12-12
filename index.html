@@ -14,6 +14,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="preload" as="image" href="img/magara.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="css/fonts.css">
+<script>(function(){try{var t=localStorage.getItem('aibic-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <style>
 /* Aibic İ'râb Motoru — Birleşik Yeşil-Altın Marka Sistemi (Aibic YDS Arapça ile birebir uyumlu) */
 :root{
@@ -28,16 +29,26 @@
   --ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Source Serif 4",Georgia,serif;
-  color-scheme:light dark;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#07140f;--paper:#0f2219;--ink:#ece8dc;--muted:#b0bfb3;--line:rgba(216,177,95,.20);
   --accent:#d8b15f;--accent-2:#c49b44;--accent-soft:rgba(216,177,95,.14);--on-accent:#07140f;
   --gold:#e2be6c;--gold-bright:#e2be6c;--gold-soft:rgba(216,177,95,.13);
   --ok:#7fd1a0;--ok-soft:rgba(127,209,160,.15);--bad:#f09e90;--bad-soft:rgba(240,158,144,.15);
   --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -16px rgba(0,0,0,.75);
   --p0:#8fb8f5;--p1:#ebb178;--p2:#72d9a8;--p3:#e6c86e;--p4:#f29883;--p5:#b5a7f2;
+  color-scheme:dark;
 }}
+:root[data-theme="dark"]{
+  --bg:#07140f;--paper:#0f2219;--ink:#ece8dc;--muted:#b0bfb3;--line:rgba(216,177,95,.20);
+  --accent:#d8b15f;--accent-2:#c49b44;--accent-soft:rgba(216,177,95,.14);--on-accent:#07140f;
+  --gold:#e2be6c;--gold-bright:#e2be6c;--gold-soft:rgba(216,177,95,.13);
+  --ok:#7fd1a0;--ok-soft:rgba(127,209,160,.15);--bad:#f09e90;--bad-soft:rgba(240,158,144,.15);
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -16px rgba(0,0,0,.75);
+  --p0:#8fb8f5;--p1:#ebb178;--p2:#72d9a8;--p3:#e6c86e;--p4:#f29883;--p5:#b5a7f2;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{margin:0;overflow-x:clip;max-width:100%}
@@ -59,6 +70,12 @@ a{color:var(--accent)}
   color:#f3d992;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap;
 }
 .eco-links a:hover{background:rgba(216,177,95,.24);border-color:#f3d992;color:#fff}
+.eco-links .theme-btn{
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;
+  border-radius:999px;border:1px solid rgba(216,177,95,.48);background:rgba(216,177,95,.14);color:#f3d992;cursor:pointer;
+}
+.eco-links .theme-btn:hover{background:rgba(216,177,95,.26);border-color:#f3d992;color:#fff}
+.eco-links .theme-btn svg{width:17px;height:17px;fill:currentColor}
 
 /* Hero başlık (Aibic YDS Arapça ile birebir) */
 .hero{
@@ -215,6 +232,7 @@ footer a:hover{text-decoration:underline}
         <span><b>Aibic İ'râb Motoru</b><small>Sarf · Nahiv · Belâgat</small></span>
       </a>
       <nav class="eco-links" aria-label="Aibic ekosistemi">
+        <button type="button" id="themeBtn" class="theme-btn" aria-label="Karanlık moda geç" title="Tema değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
         <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS ↗</a>
         <a href="https://tumerkancimen.com/">tumerkancimen.com ↗</a>
       </nav>
@@ -727,6 +745,33 @@ $('out').addEventListener('click', function(e){
 applyProvider();
 renderHist();
 render();
+
+/* Ortak Aibic karanlık/açık tema anahtarı (YDS Kütüphanesi ile eşzamanlı) */
+(function(){
+  var ICO_M='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var ICO_S='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+  function darkNow(){
+    var t=store('aibic-theme');
+    if(t==='dark')return true;
+    if(t==='light')return false;
+    return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  }
+  function sync(){
+    var b=$('themeBtn');if(!b)return;
+    var d=darkNow();
+    b.innerHTML=d?ICO_S:ICO_M;
+    b.setAttribute('aria-label',d?'Açık moda geç':'Karanlık moda geç');
+    b.title=d?'Açık moda geç':'Karanlık moda geç';
+  }
+  var btn=$('themeBtn');
+  if(btn)btn.addEventListener('click',function(){
+    var next=darkNow()?'light':'dark';
+    store('aibic-theme',next);
+    document.documentElement.dataset.theme=next;
+    sync();
+  });
+  sync();
+})();
 
 /* YDS Kütüphanesi / paylaşım bağlantısı (?q=...) desteği */
 (function(){
