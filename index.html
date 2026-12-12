@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aibic İ'râb Motoru — Arapça Sarf, Nahiv ve Belâgat Çözümleyici</title>
 <meta name="description" content="Arapça kelime veya cümleyi i'râb, morfoloji, semantik ve belâgat yönünden çözümleyen ücretsiz Aibic web aracı.">
 <meta name="theme-color" content="#081a13">
@@ -12,62 +12,90 @@
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="preload" as="image" href="img/magara.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
+/* Aibic İ'râb Motoru — Birleşik Yeşil-Altın Marka Sistemi (Aibic YDS Arapça ile birebir uyumlu) */
 :root{
-  --bg:#f8f5ed;--paper:#fffdf7;--ink:#13231d;--muted:#4d5e57;--line:#dfd6c3;
-  --accent:#0f4c3a;--accent-2:#081a13;--accent-soft:#e6f0ec;--on-accent:#fffdf7;
-  --gold:#8a6216;--gold-bright:#c9a24b;--gold-soft:#f6edd6;
-  --ok:#1f6e3f;--ok-soft:#e2f3e8;--bad:#9e2f27;--bad-soft:#fbe5e3;
+  --bg:#f4f5f0;--paper:#fcfcf9;--ink:#0c2219;--muted:#3d5649;--line:rgba(11,50,38,.16);
+  --accent:#0f4c3a;--accent-2:#0a3629;--accent-soft:rgba(15,76,58,.10);--on-accent:#fcfcf9;
+  --gold:#7d5614;--gold-bright:#e2be6c;--gold-soft:#f4eedc;
+  --ok:#1b6b3a;--ok-soft:#e3f3e8;--bad:#9e2d22;--bad-soft:#fbe8e6;
+  --bar-bg:#081a13;--bar-ink:#f3efe4;--hero-ink:#f3efe4;--hero-muted:rgba(243,239,228,.86);--hero-gold:#e2be6c;
   --p0:#1a3d6b;--p1:#9a521f;--p2:#0f5c43;--p3:#7d5e10;--p4:#9e3529;--p5:#4a3b8c;
-  --radius:14px;--shadow:0 1px 2px rgba(8,26,19,.06),0 6px 18px -10px rgba(8,26,19,.14);
+  --radius:18px;--shadow:0 1px 0 rgba(255,255,255,.75) inset,0 8px 24px -16px rgba(8,26,19,.28);
   --ar:"Noto Naskh Arabic","Amiri",serif;
   --ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Source Serif 4",Georgia,serif;
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#06110e;--paper:#0e201a;--ink:#f2ece0;--muted:#b2bdb6;--line:#1f382f;
-  --accent:#66c2a2;--accent-2:#0b2820;--accent-soft:#123328;--on-accent:#06110e;
-  --gold:#e6c473;--gold-bright:#f3d992;--gold-soft:#262012;
-  --ok:#74d198;--ok-soft:#123322;--bad:#f0948c;--bad-soft:#381c1a;--shadow:none;
+  --bg:#07140f;--paper:#0f2219;--ink:#ece8dc;--muted:#b0bfb3;--line:rgba(216,177,95,.20);
+  --accent:#d8b15f;--accent-2:#c49b44;--accent-soft:rgba(216,177,95,.14);--on-accent:#07140f;
+  --gold:#e2be6c;--gold-bright:#e2be6c;--gold-soft:rgba(216,177,95,.13);
+  --ok:#7fd1a0;--ok-soft:rgba(127,209,160,.15);--bad:#f09e90;--bad-soft:rgba(240,158,144,.15);
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -16px rgba(0,0,0,.75);
   --p0:#8fb8f5;--p1:#ebb178;--p2:#72d9a8;--p3:#e6c86e;--p4:#f29883;--p5:#b5a7f2;
 }}
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;overflow-x:clip;max-width:100%}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.58 var(--ui)}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
 a{color:var(--accent)}
 
-/* Aibic Ekosistem Üst Şeridi */
-.brandbar{
-  background:linear-gradient(180deg,#0c2920,#06110e);
-  color:#f5efe2;
-  border-bottom:2px solid var(--gold-bright);
-}
-.brandbar .in{
-  max-width:940px;margin:0 auto;padding:10px 14px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
-.brand{display:flex;align-items:center;gap:10px;color:#f5efe2;text-decoration:none;min-width:0}
-.brand img{width:40px;height:40px;border-radius:10px;border:1px solid rgba(243,217,146,.35);flex:none}
-.brand b{display:block;font:700 1.04rem/1.15 var(--serif);color:#fffdf7}
-.brand small{display:block;font-size:.76rem;color:#d6b05e;letter-spacing:.04em}
-.eco-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* Üst marka şeridi (Aibic YDS Arapça ile birebir) */
+.brandbar{background:var(--bar-bg);color:var(--bar-ink);border-bottom:2px solid rgba(216,177,95,.28)}
+.brandbar .in{max-width:940px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}
+.brandlogo{width:42px;height:42px;flex:none;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(216,177,95,.45)}
+.brand b{display:block;font:700 1.05rem/1.15 var(--serif);letter-spacing:.01em;color:var(--bar-ink)}
+.brand small{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,239,228,.82);margin-top:2px}
+.eco-links{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 .eco-links a{
-  display:inline-flex;align-items:center;min-height:38px;padding:5px 12px;border-radius:999px;
-  border:1px solid rgba(214,176,94,.42);background:rgba(214,176,94,.12);
-  color:#f3d992;font-size:.83rem;font-weight:600;text-decoration:none;white-space:nowrap;
+  display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;
+  border:1px solid rgba(216,177,95,.42);background:rgba(216,177,95,.12);
+  color:#f3d992;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap;
 }
-.eco-links a:hover{background:rgba(214,176,94,.24);border-color:#f3d992;color:#fff}
+.eco-links a:hover{background:rgba(216,177,95,.24);border-color:#f3d992;color:#fff}
+
+/* Hero başlık (Aibic YDS Arapça ile birebir) */
+.hero{
+  position:relative;max-width:none;margin:0;padding:40px 16px 32px;
+  text-align:center;overflow:hidden;color:var(--hero-ink);
+  background:
+    linear-gradient(180deg,rgba(7,20,15,.92),rgba(7,20,15,.58) 42%,rgba(7,20,15,.92)),
+    linear-gradient(rgba(10,70,45,.55),rgba(10,70,45,.55)),
+    url(img/magara.webp) center 58%/cover no-repeat,
+    #07140f;
+  background-blend-mode:normal,color,normal,normal;
+}
+.hero>h1,.hero>.orn,.hero>.sub,.hero>.by{max-width:920px;margin-left:auto;margin-right:auto}
+.hero h1{
+  font-family:var(--serif);font-weight:600;color:var(--hero-ink);
+  letter-spacing:-.01em;line-height:1.08;font-size:clamp(2.1rem,7vw,3.8rem);
+  margin:0;text-shadow:0 2px 24px rgba(0,0,0,.45);
+}
+.hero h1 .t2{font-style:italic;font-weight:600;color:var(--hero-gold)}
+.hero h1 small{
+  display:block;margin-top:.55em;font:700 clamp(.875rem,2.2vw,1rem)/1.4 var(--sans);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--hero-muted);
+}
+.hero h1 small .ar-sub{font-family:var(--ar);letter-spacing:0;text-transform:none;font-size:1.25em;color:var(--hero-gold)}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 6px;max-width:340px;color:var(--hero-gold)}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--hero-gold))}
+.orn::after{background:linear-gradient(90deg,var(--hero-gold),transparent)}
+.orn svg{width:40px;height:16px;fill:currentColor;flex:none}
+.orn svg path[fill]{fill:#07140f}
+.hero .sub{max-width:580px;margin:8px auto 0;color:var(--hero-muted);font-size:.98rem}
+.hero .by{margin:6px auto 0;font-size:.875rem;color:rgba(243,239,228,.8);letter-spacing:.02em}
+.hs{display:none;position:absolute;object-fit:cover;border:5px solid rgba(216,177,95,.45);box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+@media (min-width:1320px){
+  .hs{display:block}
+  .hs-pill{width:144px;height:260px;border-radius:999px;right:max(24px,calc(50% - 760px));top:24px;object-position:50% 40%}
+  .hs-dot{width:124px;height:124px;border-radius:50%;left:max(24px,calc(50% - 760px));bottom:24px;object-position:50% 62%}
+}
 
 .wrap{max-width:940px;margin:0 auto;padding:20px 14px 72px;display:flex;flex-direction:column;gap:14px}
-.hero-head h1{
-  font-family:var(--serif);font-size:1.75rem;margin:0;line-height:1.25;
-  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;color:var(--accent);
-}
-.hero-head h1 .ar{font-family:var(--ar);font-size:1.25em;color:var(--gold);line-height:1.6}
-.sub{margin:6px 0 0;color:var(--muted);font-size:.96rem}
 
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
 label{font-weight:600;font-size:.92rem}
@@ -157,9 +185,16 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:14px;lin
 footer a{color:var(--accent);font-weight:600;text-decoration:none}
 footer a:hover{text-decoration:underline}
 @media (max-width:560px){
-  .hero-head h1{font-size:1.45rem}
-  th{width:38%}
+  .brandbar .in{padding:8px 12px;gap:8px}
   .brand small{display:none}
+  .brand b{font-size:.95rem;white-space:nowrap}
+  .brandlogo{width:34px;height:34px}
+  .eco-links a{padding:4px 9px;font-size:.78rem;min-height:34px}
+  .hero{padding:22px 14px 18px}
+  .hero h1{font-size:clamp(1.8rem,7.2vw,2.3rem)}
+  .hero .orn{margin:8px auto 4px}
+  .hero .sub{font-size:.9rem}
+  th{width:38%}
 }
 </style>
 </head>
@@ -168,8 +203,8 @@ footer a:hover{text-decoration:underline}
   <div class="brandbar">
     <div class="in">
       <a class="brand" href="./">
-        <img src="img/aibic-logo.png" alt="Aibic" width="40" height="40">
-        <span><b>Aibic İ'râb Motoru</b><small>Sarf · Nahiv · Semantik · Belâgat</small></span>
+        <img class="brandlogo" src="img/aibic-logo.png" alt="Aibic" width="42" height="42">
+        <span><b>Aibic İ'râb Motoru</b><small>Sarf · Nahiv · Belâgat</small></span>
       </a>
       <nav class="eco-links" aria-label="Aibic ekosistemi">
         <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS Kütüphanesi ↗</a>
@@ -177,13 +212,17 @@ footer a:hover{text-decoration:underline}
       </nav>
     </div>
   </div>
+  <div class="hero">
+    <h1><span class="t1">Aibic</span> <em class="t2">İ'râb Motoru</em><small><span class="ar-sub" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span> · Sarf · Nahiv · Belâgat</small></h1>
+    <div class="orn"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M20 1l7 7-7 7-7-7z"/><path d="M20 5l3 3-3 3-3-3z" fill="#07140f"/><path d="M8 5l3 3-3 3-3-3zM32 5l3 3-3 3-3-3z"/></svg></div>
+    <p class="sub">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.</p>
+    <p class="by">Hazırlayan: Tümerkan Çimen</p>
+    <img class="hs hs-pill" src="img/ay-isigi.webp" alt="" aria-hidden="true" width="736" height="1308" loading="lazy">
+    <img class="hs hs-dot" src="img/palmiye.webp" alt="" aria-hidden="true" width="736" height="1307" loading="lazy">
+  </div>
 </header>
 
 <main class="wrap">
-  <div class="hero-head">
-    <h1>İ'râb Motoru <span class="ar" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span></h1>
-    <p class="sub">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın. Hazırlayan: Tümerkan Çimen.</p>
-  </div>
 
   <section class="card" aria-label="Giriş">
     <label for="inp">Arapça metin (kelime veya cümle)</label>
