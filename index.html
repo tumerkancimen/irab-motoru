@@ -3,180 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>İ'râb Motoru</title>
-<meta name="description" content="Arapça kelime veya cümleyi i'râb, morfoloji, semantik ve belâgat yönünden çözümleyen araç.">
-<meta name="theme-color" content="#1f5f5b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5f5b'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23f5ead7' font-family='serif'%3Eإ%3C/text%3E%3C/svg%3E">
+<title>Aibic İ'râb Motoru — Arapça Sarf, Nahiv ve Belâgat Çözümleyici</title>
+<meta name="description" content="Arapça kelime veya cümleyi i'râb, morfoloji, semantik ve belâgat yönünden çözümleyen ücretsiz Aibic web aracı.">
+<meta name="theme-color" content="#081a13">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="preload" href="fonts/source-sans-3-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="css/fonts.css">
 <style>
-@font-face{
-  font-family:"Amiri";
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
-  src:url("fonts/amiri-400-arabic.woff2") format("woff2");
-  unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-@font-face{
-  font-family:"Amiri";
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
-  src:url("fonts/amiri-400-latin.woff2") format("woff2");
-  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face{
-  font-family:"Amiri";
-  font-style:normal;
-  font-weight:700;
-  font-display:swap;
-  src:url("fonts/amiri-700-arabic.woff2") format("woff2");
-  unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-@font-face{
-  font-family:"Amiri";
-  font-style:normal;
-  font-weight:700;
-  font-display:swap;
-  src:url("fonts/amiri-700-latin.woff2") format("woff2");
-  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face{
-  font-family:"Noto Naskh Arabic";
-  font-style:normal;
-  font-weight:400 600;
-  font-display:swap;
-  src:url("fonts/noto-naskh-arabic-var-arabic.woff2") format("woff2");
-  unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-@font-face{
-  font-family:"Source Sans 3";
-  font-style:normal;
-  font-weight:400 700;
-  font-display:swap;
-  src:url("fonts/source-sans-3-var-latin-ext.woff2") format("woff2");
-  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face{
-  font-family:"Source Sans 3";
-  font-style:normal;
-  font-weight:400 700;
-  font-display:swap;
-  src:url("fonts/source-sans-3-var-latin.woff2") format("woff2");
-  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face{
-  font-family:"Source Serif 4";
-  font-style:normal;
-  font-weight:600 700;
-  font-display:swap;
-  src:url("fonts/source-serif-4-var-latin-ext.woff2") format("woff2");
-  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face{
-  font-family:"Source Serif 4";
-  font-style:normal;
-  font-weight:600 700;
-  font-display:swap;
-  src:url("fonts/source-serif-4-var-latin.woff2") format("woff2");
-  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 :root{
-  --bg:#f6f1e7;--paper:#fffdf8;--ink:#2a2622;--muted:#6f675d;--line:#e3d9c7;
-  --accent:#1f5f5b;--accent-soft:#e2efed;--gold:#a8742a;--gold-soft:#f5ead7;
-  --ok:#2f7a45;--ok-soft:#e3f2e7;--bad:#a63d32;--bad-soft:#f8e4e1;
-  --p0:#1f3a6e;--p1:#a5612a;--p2:#1f6b4a;--p3:#8a6d12;--p4:#b24a32;--p5:#4a3f8f;
-  --radius:14px;--shadow:0 1px 2px rgba(60,40,10,.06),0 4px 14px rgba(60,40,10,.05);
+  --bg:#f8f5ed;--paper:#fffdf7;--ink:#13231d;--muted:#4d5e57;--line:#dfd6c3;
+  --accent:#0f4c3a;--accent-2:#081a13;--accent-soft:#e6f0ec;--on-accent:#fffdf7;
+  --gold:#8a6216;--gold-bright:#c9a24b;--gold-soft:#f6edd6;
+  --ok:#1f6e3f;--ok-soft:#e2f3e8;--bad:#9e2f27;--bad-soft:#fbe5e3;
+  --p0:#1a3d6b;--p1:#9a521f;--p2:#0f5c43;--p3:#7d5e10;--p4:#9e3529;--p5:#4a3b8c;
+  --radius:14px;--shadow:0 1px 2px rgba(8,26,19,.06),0 6px 18px -10px rgba(8,26,19,.14);
   --ar:"Noto Naskh Arabic","Amiri",serif;
   --ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Source Serif 4",Georgia,serif;
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#181614;--paper:#221f1c;--ink:#ece6dc;--muted:#a59c8f;--line:#38322c;
-  --accent:#6cbab3;--accent-soft:#1f3533;--gold:#d6a65a;--gold-soft:#352a1b;
-  --ok:#73c08a;--ok-soft:#1d3224;--bad:#e2847a;--bad-soft:#3a2220;--shadow:none;
-  --p0:#8fb0ee;--p1:#e0a46b;--p2:#6fcf9f;--p3:#d9bd5a;--p4:#ee8f77;--p5:#a99be8;}}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  --bg:#06110e;--paper:#0e201a;--ink:#f2ece0;--muted:#b2bdb6;--line:#1f382f;
+  --accent:#66c2a2;--accent-2:#0b2820;--accent-soft:#123328;--on-accent:#06110e;
+  --gold:#e6c473;--gold-bright:#f3d992;--gold-soft:#262012;
+  --ok:#74d198;--ok-soft:#123322;--bad:#f0948c;--bad-soft:#381c1a;--shadow:none;
+  --p0:#8fb8f5;--p1:#ebb178;--p2:#72d9a8;--p3:#e6c86e;--p4:#f29883;--p5:#b5a7f2;
+}}
 *{box-sizing:border-box}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui)}
-.wrap{max-width:920px;margin:0 auto;padding:22px 14px 72px;display:flex;flex-direction:column;gap:14px}
-header h1{font-family:var(--serif);font-size:1.65rem;margin:0;line-height:1.25;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-header h1 .ar{font-family:var(--ar);font-size:1.25em;color:var(--gold);line-height:1.6}
-.sub{margin:4px 0 0;color:var(--muted);font-size:.95rem}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
-label{font-weight:600;font-size:.9rem}
-textarea{width:100%;margin-top:8px;min-height:92px;resize:vertical;direction:rtl;text-align:right;font-family:var(--ar);font-size:1.75rem;line-height:1.8;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-input[type=password],input[type=text],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
-textarea:focus,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+body{background:var(--bg);color:var(--ink);font:16px/1.58 var(--ui)}
+a{color:var(--accent)}
+
+/* Aibic Ekosistem Üst Şeridi */
+.brandbar{
+  background:linear-gradient(180deg,#0c2920,#06110e);
+  color:#f5efe2;
+  border-bottom:2px solid var(--gold-bright);
+}
+.brandbar .in{
+  max-width:940px;margin:0 auto;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;color:#f5efe2;text-decoration:none;min-width:0}
+.brand img{width:40px;height:40px;border-radius:10px;border:1px solid rgba(243,217,146,.35);flex:none}
+.brand b{display:block;font:700 1.04rem/1.15 var(--serif);color:#fffdf7}
+.brand small{display:block;font-size:.76rem;color:#d6b05e;letter-spacing:.04em}
+.eco-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eco-links a{
+  display:inline-flex;align-items:center;min-height:38px;padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(214,176,94,.42);background:rgba(214,176,94,.12);
+  color:#f3d992;font-size:.83rem;font-weight:600;text-decoration:none;white-space:nowrap;
+}
+.eco-links a:hover{background:rgba(214,176,94,.24);border-color:#f3d992;color:#fff}
+
+.wrap{max-width:940px;margin:0 auto;padding:20px 14px 72px;display:flex;flex-direction:column;gap:14px}
+.hero-head h1{
+  font-family:var(--serif);font-size:1.75rem;margin:0;line-height:1.25;
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;color:var(--accent);
+}
+.hero-head h1 .ar{font-family:var(--ar);font-size:1.25em;color:var(--gold);line-height:1.6}
+.sub{margin:6px 0 0;color:var(--muted);font-size:.96rem}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+label{font-weight:600;font-size:.92rem}
+textarea{
+  width:100%;margin-top:8px;min-height:94px;resize:vertical;
+  direction:rtl;text-align:right;font-family:var(--ar);font-size:1.75rem;line-height:1.85;
+  padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);
+}
+input[type=password],input[type=text],select{
+  font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--paper);color:var(--ink);
+}
+textarea:focus,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-button{font:600 .92rem var(--ui);border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 16px;cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){button.primary{color:#10201f}}
+button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;font:600 .92rem var(--ui);border-radius:999px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:8px 16px;cursor:pointer;
+}
+button:hover{border-color:var(--accent);background:var(--accent-soft)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary:hover{opacity:.92;background:var(--accent)}
+button.small{min-height:38px;padding:6px 13px;font-size:.86rem}
 button:disabled{opacity:.55;cursor:default}
-.chip{font-family:var(--ar);font-size:1.2rem;padding:2px 12px;direction:rtl;border-radius:999px;font-weight:400}
-.status{font-size:.9rem;color:var(--muted);min-height:20px;margin-top:8px}
+.chip{font-family:var(--ar);font-size:1.18rem;padding:4px 14px;direction:rtl;border-radius:999px;font-weight:400;min-height:40px}
+.chip.hist{font-size:1.05rem;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+.status{font-size:.92rem;color:var(--muted);min-height:22px;margin-top:8px}
 .status.err{color:var(--bad)}
 .meta{color:var(--muted);font-size:.9rem}
+
 details.key{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-details.key summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted)}
+details.key summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted);min-height:36px;display:flex;align-items:center}
 details.key p{margin:8px 0;font-size:.88rem;color:var(--muted)}
 details.key input{flex:1 1 240px;min-width:0}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:8px 14px;font-size:.93rem}
-.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){.tabs button[aria-selected="true"]{color:#10201f}}
-.sumline{display:flex;flex-direction:column;gap:4px}
-.sumline .ar{font-family:var(--ar);font-size:1.9rem;direction:rtl;text-align:right;line-height:1.8}
-.warn{background:var(--gold-soft);border:1px solid var(--line);border-inline-start:3px solid var(--gold);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:.92rem}
+
+.hist-bar{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.hist-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;
+  background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);
+}
+.tabs button{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font-size:.93rem}
+.tabs button:hover{background:var(--accent-soft);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+.lvl-switch{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lvl-switch button{min-height:36px;padding:4px 12px;font-size:.84rem}
+.lvl-switch button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+.sumline{display:flex;flex-direction:column;gap:6px}
+.sumline .ar{font-family:var(--ar);font-size:1.9rem;direction:rtl;text-align:right;line-height:1.85}
+.warn{background:var(--gold-soft);border:1px solid var(--line);border-inline-start:4px solid var(--gold);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.92rem}
 .warn ul{margin:4px 0 0;padding-left:18px}
+
+.rel-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rel-chip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.88rem}
+.rel-chip .ar-inline{font-size:1.1rem;color:var(--accent);font-weight:700}
+
 .word{display:flex;flex-direction:column;gap:10px}
 .word h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.word h3 .ar{font-family:var(--ar);font-size:1.9rem;direction:rtl;font-weight:700;line-height:1.7}
+.word h3 .ar{font-family:var(--ar);font-size:1.95rem;direction:rtl;font-weight:700;line-height:1.7}
 .parts{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.part{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:84px;text-align:center;border-top:4px solid var(--c);background:var(--bg)}
+.part{border:1px solid var(--line);border-radius:12px;padding:7px 11px;min-width:86px;text-align:center;border-top:4px solid var(--c);background:var(--bg)}
 .part .m{font-family:var(--ar);font-size:1.75rem;line-height:1.5;color:var(--c)}
 .part .e{font-family:var(--ar);font-size:1rem;direction:rtl}
-.part .t{font-size:.78rem;color:var(--muted)}
+.part .t{font-size:.82rem;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:.93rem}
 th,td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--line)}
 th{font-weight:600;color:var(--muted);width:34%}
-td.ar,.ar-inline{font-family:var(--ar);font-size:1.2rem;direction:rtl;text-align:right;line-height:1.8}
+td.ar,.ar-inline{font-family:var(--ar);font-size:1.22rem;direction:rtl;text-align:right;line-height:1.8}
 .irab-list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
-.irab-list li{font-family:var(--ar);font-size:1.25rem;direction:rtl;text-align:right;line-height:1.9;padding:6px 10px;border-bottom:1px solid var(--line)}
+.irab-list li{font-family:var(--ar);font-size:1.28rem;direction:rtl;text-align:right;line-height:1.95;padding:7px 10px;border-bottom:1px solid var(--line)}
 .irab-list li:last-child{border-bottom:0}
-.pill{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill{display:inline-block;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .pill.kesin{background:var(--ok-soft);color:var(--ok)}
 .pill.tartismali{background:var(--gold-soft);color:var(--gold)}
 .pill.emin_degilim{background:var(--bad-soft);color:var(--bad)}
 .item{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:4px}
 .item:first-of-type{border-top:0}
-h2{font-family:var(--serif);font-size:1.15rem;margin:0 0 6px}
+h2{font-family:var(--serif);font-size:1.2rem;margin:0 0 6px;color:var(--accent)}
 .empty{color:var(--muted);font-size:.92rem}
-footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
-@media (max-width:480px){header h1{font-size:1.4rem}th{width:38%}}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:14px;line-height:1.6}
+footer a{color:var(--accent);font-weight:600;text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media (max-width:560px){
+  .hero-head h1{font-size:1.45rem}
+  th{width:38%}
+  .brand small{display:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>İ'râb Motoru <span class="ar" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span></h1>
-    <p class="sub">Arapça kelime veya cümle yaz; morfoloji, nahiv, semantik ve belâgat çözümlemesi çıksın.</p>
-  </header>
+<header>
+  <div class="brandbar">
+    <div class="in">
+      <a class="brand" href="./">
+        <img src="img/aibic-logo.png" alt="Aibic" width="40" height="40">
+        <span><b>Aibic İ'râb Motoru</b><small>Sarf · Nahiv · Semantik · Belâgat</small></span>
+      </a>
+      <nav class="eco-links" aria-label="Aibic ekosistemi">
+        <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS Kütüphanesi ↗</a>
+        <a href="https://tumerkancimen.com/">tumerkancimen.com ↗</a>
+      </nav>
+    </div>
+  </div>
+</header>
 
-  <main>
+<main class="wrap">
+  <div class="hero-head">
+    <h1>İ'râb Motoru <span class="ar" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span></h1>
+    <p class="sub">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın. Hazırlayan: Tümerkan Çimen.</p>
+  </div>
+
   <section class="card" aria-label="Giriş">
-    <label for="inp">Arapça metin</label>
+    <label for="inp">Arapça metin (kelime veya cümle)</label>
     <textarea id="inp" lang="ar" dir="rtl" spellcheck="false">فَأَسْقَيْنَاكُمُوهُ</textarea>
     <div class="row">
       <button class="primary" id="go" type="button">Analiz et</button>
       <button id="stop" type="button" hidden>Durdur</button>
+      <button class="small" id="ttsInp" type="button" aria-label="Arapça metni sesli dinle">Dinle</button>
       <label for="speed" class="meta" style="font-weight:400">Hız:</label>
       <select id="speed">
         <option value="quick" selected>Hızlı</option>
@@ -190,8 +205,9 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
       <button class="chip" type="button" data-ex="الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ">الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ</button>
       <button class="chip" type="button" data-ex="كَأَنَّ وَجْهَكَ الْبَدْرُ">كَأَنَّ وَجْهَكَ الْبَدْرُ</button>
     </div>
+    <div id="histWrap" class="hist-bar" hidden></div>
     <details class="key" id="keybox">
-      <summary>Analiz motoru ayarı (API anahtarı)</summary>
+      <summary>Analiz motoru ayarı (isteğe bağlı API anahtarı)</summary>
       <p>Anahtar girmezsen analiz, sayfa sahibinin ücretsiz Gemini hesabı üzerinden çalışır; günlük sınır herkesle ortaktır ve dolarsa hata görürsün. Sınırsız kullanmak için kendi anahtarını girebilirsin: anahtar yalnızca bu tarayıcıda (localStorage) saklanır, sayfa sahibine gönderilmez, doğrudan seçtiğin sağlayıcıya gider. Gönderdiğin metin, ücretsiz Gemini katmanında Google tarafından ürün geliştirmede kullanılabilir.</p>
       <p id="provhelp"></p>
       <div class="row" style="margin-top:0">
@@ -208,9 +224,12 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
   </section>
 
   <section id="out" aria-label="Sonuç"></section>
-  </main>
-  <footer>Çıktı bir ön çözümlemedir; ödevde kullanmadan önce hocanın kabul ettiği kaynakla karşılaştır.</footer>
-</div>
+
+  <footer>
+    Çıktı bir ön çözümlemedir; akademik ödevde kullanmadan önce klasik kaynakla karşılaştır.<br>
+    <a href="https://tumerkancimen.com/">tumerkancimen.com</a> · <a href="https://tumerkancimen.com/yds-yokdil-arapca/">Aibic YDS Arapça</a> · <a href="https://www.instagram.com/aibic.tr/" target="_blank" rel="noopener">@aibic.tr</a>
+  </footer>
+</main>
 
 <script>
 /* ---------- Örnek sonuç ---------- */
@@ -221,6 +240,13 @@ var DEMO = {
   ozet_tr: "Tek kelimelik fiil cümlesi: atıf harfi + mazi fiil + fâil + iki mef'ûl + işbâ' harfi.",
   ceviri_tr: "Onu size içirdik (suladık).",
   cumle_turu: "Fiil cümlesi (جملة فعلية), önceki cümleye bağlı",
+  cumle_ogeleri: [
+    {oge:"Fiil", metin:"أَسْقَيْ", aciklama:"Mazi fiil (İf'âl bâbı)"},
+    {oge:"Fâil", metin:"نَا", aciklama:"Bitişik merfû zamir"},
+    {oge:"1. Mef'ûl", metin:"كُمُ", aciklama:"Muhatap zamiri (size)"},
+    {oge:"2. Mef'ûl", metin:"هُ", aciklama:"Gâib zamiri (onu)"}
+  ],
+  vecihler: [],
   kelimeler: [{
     yuzey: "فَأَسْقَيْنَاكُمُوهُ",
     parcalar: [
@@ -254,6 +280,8 @@ var DEMO = {
 
 /* ---------- Motor istemi ---------- */
 var SCHEMA = '{"harekeEklendi":false,"ozet_tr":"","ceviri_tr":"","cumle_turu":"",' +
+'"cumle_ogeleri":[{"oge":"Fiil|Fâil|Mübtedâ|Haber|Mef\'ûl|Car-Mecrur|Mudâf","metin":"","aciklama":""}],' +
+'"vecihler":[{"kelime":"","vecih_tr":"","guven":"tartismali|emin_degilim"}],' +
 '"kelimeler":[{"yuzey":"kelime, harekeli","parcalar":[{"metin":"","etiket_ar":"kısa i\'rab etiketi, ör. فعل ماض","etiket_tr":"kısa Türkçe karşılığı","tur":"harf|fiil|isim|zamir|ek","irab_ar":"tam i\'rab cümlesi Arapça, mahalli dahil"}],' +
 '"kok":"س ق ي","vezin":"","bab":"","tasrif":"","kelime_turu":"","anlam_kok_tr":"","anlam_baglam_tr":"","anlam_alani":"","es_anlamlilar":[],"zit":[],"ilgili":[],"nahiv_tr":"","guven":"kesin|tartismali|emin_degilim","not_tr":""}],' +
 '"belagat":{"meani":[{"baslik":"","delil":"metinden alıntı","aciklama_tr":"","guven":"kesin|tartismali|emin_degilim"}],"beyan":[],"bedi":[],"ozet_tr":""},"uyarilar":[]}';
@@ -261,14 +289,14 @@ var SCHEMA = '{"harekeEklendi":false,"ozet_tr":"","ceviri_tr":"","cumle_turu":""
 var PROMPT =
 'Sen klasik Arap dili (sarf, nahiv, belâgat) alanında titiz bir analiz motorusun. Aşağıdaki Arapça metni çözümle ve YALNIZCA geçerli JSON döndür (kod bloğu, giriş veya açıklama yazma).\n' +
 'KURALLAR:\n' +
-'1. Metinde hareke yoksa en olası harekeyi ekle, harekeEklendi:true yaz, ihtimalleri uyarilar içinde belirt.\n' +
+'1. Metinde hareke yoksa en olası harekeyi ekle, harekeEklendi:true yaz, ihtimalleri uyarilar ve vecihler içinde belirt.\n' +
 '2. Her kelimenin "parcalar" dizisi, birleştirildiğinde "yuzey" ile harf ve hareke olarak birebir aynı olmalı (فَ + أَسْقَيْ + نَا ...). Önek, kök kısmı ve bitişik zamirleri ayrı parça yap.\n' +
 '3. Kaynak, kitap adı, sûre-âyet numarası, hadis kaynağı veya şiir nisbeti UYDURMA. Metnin bir âyet, hadis veya şiir olabileceğini düşünsen bile yalnızca uyarilar içinde "olabilir, doğrulanmadı" de.\n' +
-'4. Emin olmadığın veya âlimler arasında ihtilaf bulunan yerde guven alanına "tartismali" ya da "emin_degilim" yaz. Sadece gerçekten kesin olanlara "kesin" ver.\n' +
+'4. Emin olmadığın veya âlimler arasında ihtilaf bulunan yerde guven alanına "tartismali" ya da "emin_degilim" yaz; alternatif i\'râb ihtimali varsa vecihler dizisine ekle.\n' +
 '5. Belâgatta zorlama yapma: her tespit için delil alanına metinden kelimeyi yaz. Belâgat unsuru yoksa ilgili diziyi boş bırak ve ozet_tr içinde bunu söyle. meani: haber/inşâ, tekit, takdîm-te\'hîr, hazf, kasr, fasl-vasl, icâz-ıtnâb vb. beyan: teşbih, istiâre, mecâz, kinâye. bedî\': cinâs, tıbâk, mukâbele, seci\', iktibâs vb.\n' +
-'6. Açıklamalar Türkçe, terimler Arapça yazılışı ile birlikte. ÇOK KISA yaz: her açıklama en çok 1 cümle; es_anlamlilar, zit ve ilgili en çok 3 öğe; meani, beyan ve bedi en çok 3 öğe; boş alanı "" bırak. Gereksiz alan doldurma. Hızlı yanıt ver.\n' +
-'7. En çok 12 kelime işle; fazlası varsa uyarilar içinde belirt.\n' +
-'8. Cümle düzeyindeki nahiv ilişkilerini (mübtedâ-haber, mudâf-mudâfün ileyh, sıfat-mevsûf gibi) ilgili kelimenin irab_ar ve nahiv_tr alanlarına yaz.\n\n' +
+'6. Açıklamalar Türkçe, terimler Arapça yazılışı ile birlikte. ÇOK KISA yaz: her açıklama en çok 1 cümle; es_anlamlilar, zit, ilgili, meani, beyan, bedi, vecihler en çok 3 öğe; cumle_ogeleri en çok 6 temel öge. Boş alanı "" bırak. Hızlı yanıt ver.\n' +
+'7. En çok 18 kelime işle; fazlası varsa uyarilar içinde belirt.\n' +
+'8. Cümle düzeyindeki nahiv ilişkilerini cumle_ogeleri dizisine ve ilgili kelimenin irab_ar / nahiv_tr alanlarına yaz.\n\n' +
 'ÇIKTI ŞEMASI (bu anahtarlarla):\n' + SCHEMA + '\n\nMETİN:\n';
 
 /* ---------- Yardımcılar ---------- */
@@ -284,24 +312,93 @@ function pill(g){
 function row(k,v,ar){ if(!v||(Array.isArray(v)&&!v.length)) return ''; var val=Array.isArray(v)?v.join('، '):v; return '<tr><th>'+esc(k)+'</th><td'+(ar?' class="ar"':'')+'>'+esc(val)+'</td></tr>'; }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){ return null; } }
 
+/* ---------- Geçmiş (localStorage, son 15 analiz) ---------- */
+var HIST_KEY = 'irab_history_v1';
+function loadHist(){
+  try{ var h = JSON.parse(store(HIST_KEY)||'[]'); return Array.isArray(h)?h:[]; }catch(_){ return []; }
+}
+function saveHistItem(input, data){
+  var h = loadHist().filter(function(x){ return x && x.q !== input; });
+  h.unshift({ q: input, d: data, at: Date.now() });
+  if(h.length > 15) h.length = 15;
+  try{ store(HIST_KEY, JSON.stringify(h)); }catch(_){}
+  renderHist();
+}
+function renderHist(){
+  var wrap = $('histWrap');
+  if(!wrap) return;
+  var h = loadHist();
+  if(!h.length){ wrap.hidden = true; wrap.innerHTML = ''; return; }
+  wrap.hidden = false;
+  wrap.innerHTML = '<div class="hist-head"><span class="meta">Son analizler (anında açılır):</span><button type="button" class="small" id="histClear">Temizle</button></div>' +
+    '<div class="row" style="margin-top:0">' + h.map(function(x,i){
+      return '<button type="button" class="chip hist" data-hi="'+i+'" title="'+esc(x.q)+'">'+esc(x.q)+'</button>';
+    }).join('') + '</div>';
+}
+
+/* ---------- Sesli okuma (TTS) ---------- */
+function speakAr(text){
+  var SS = window.speechSynthesis, UT = window.SpeechSynthesisUtterance;
+  if(!SS || !UT){ setStatus('Bu tarayıcı sesli okumayı desteklemiyor.', true); return; }
+  try{ SS.cancel(); }catch(_){}
+  var clean = String(text||'').replace(/\s+/g,' ').trim();
+  if(!clean) return;
+  var voices = []; try{ voices = SS.getVoices() || []; }catch(_){}
+  var v = voices.find(function(x){ return /^ar[-_]SA$/i.test(x.lang); }) || voices.find(function(x){ return /^ar([-_]|$)/i.test(x.lang); });
+  var u = new UT(clean);
+  u.lang = v ? v.lang : 'ar-SA';
+  if(v) u.voice = v;
+  u.rate = 0.85;
+  u.onerror = function(e){ if(!e || (e.error!=='canceled' && e.error!=='interrupted')) setStatus('Cihazda Arapça ses paketi bulunamadı.', true); };
+  try{ SS.speak(u); }catch(_){ setStatus('Sesli okuma başlatılamadı.', true); }
+}
+
 /* ---------- Durum ---------- */
-var state = {data: DEMO, tab: 'irab'};
+var state = {data: DEMO, tab: 'irab', mode: store('irab_mode') || 'both'};
 var TABS = [['irab',"İ'râb"],['sarf','Morfoloji'],['anlam','Semantik'],['belagat','Belâgat']];
 
 /* ---------- Sekmeler ---------- */
 function viewIrab(d){
   var h = '';
+  h += '<div class="card" style="padding:12px 16px"><div class="row" style="margin:0;justify-content:space-between;align-items:center">' +
+    '<span class="meta">Görünüm seviyesi:</span>' +
+    '<div class="lvl-switch" role="group" aria-label="İrab görünüm seviyesi">' +
+    [['both','Tümü (AR + TR)'],['simple','Basit Türkçe'],['classic','Klasik Arapça']].map(function(m){
+      return '<button type="button" data-mode="'+m[0]+'" class="'+(state.mode===m[0]?'on':'')+'" aria-pressed="'+(state.mode===m[0])+'">'+m[1]+'</button>';
+    }).join('') + '</div></div></div>';
+
+  var ogeler = arr(d.cumle_ogeleri);
+  if(ogeler.length){
+    h += '<div class="card"><h2>Cümle ögeleri</h2><div class="rel-grid">' + ogeler.map(function(o){
+      return '<div class="rel-chip"><b>'+esc(o.oge)+':</b> <span class="ar-inline">'+esc(o.metin)+'</span>'+(o.aciklama?' <span class="meta">('+esc(o.aciklama)+')</span>':'')+'</div>';
+    }).join('') + '</div></div>';
+  }
+
   arr(d.kelimeler).forEach(function(w){
     var parts = arr(w.parcalar);
     h += '<div class="card word"><h3><span class="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3>';
     h += '<div class="parts">'+parts.map(function(p,i){
-      return '<div class="part" style="--c:var(--p'+(i%6)+')"><div class="m">'+esc(p.metin)+'</div><div class="e">'+esc(p.etiket_ar)+'</div><div class="t">'+esc(p.etiket_tr)+'</div></div>';
+      return '<div class="part" style="--c:var(--p'+(i%6)+')"><div class="m">'+esc(p.metin)+'</div>' +
+        (state.mode!=='simple'?'<div class="e">'+esc(p.etiket_ar)+'</div>':'') +
+        (state.mode!=='classic'?'<div class="t">'+esc(p.etiket_tr)+'</div>':'') + '</div>';
     }).join('')+'</div>';
-    h += '<ul class="irab-list">'+parts.map(function(p){return '<li>'+esc(p.irab_ar)+'</li>'}).join('')+'</ul>';
-    if(w.nahiv_tr) h += '<div class="meta">'+esc(w.nahiv_tr)+'</div>';
+    if(state.mode !== 'simple'){
+      h += '<ul class="irab-list">'+parts.map(function(p){return '<li>'+esc(p.irab_ar)+'</li>'}).join('')+'</ul>';
+    }
+    if(state.mode !== 'classic'){
+      if(w.nahiv_tr) h += '<div class="meta"><b>Nahiv:</b> '+esc(w.nahiv_tr)+'</div>';
+      if(state.mode==='simple' && w.anlam_baglam_tr) h += '<div class="meta"><b>Bağlam anlamı:</b> '+esc(w.anlam_baglam_tr)+'</div>';
+    }
     if(w.not_tr) h += '<div class="meta">'+esc(w.not_tr)+'</div>';
     h += '</div>';
   });
+
+  var vec = arr(d.vecihler);
+  if(vec.length){
+    h += '<div class="card"><h2>Alternatif i\'râb vecihleri</h2>' + vec.map(function(v){
+      return '<div class="item"><div><span class="ar-inline">'+esc(v.kelime)+'</span> '+pill(v.guven)+'</div><div>'+esc(v.vecih_tr)+'</div></div>';
+    }).join('') + '</div>';
+  }
   return h || '<div class="card empty">Kelime bulunamadı.</div>';
 }
 function viewSarf(d){
@@ -339,14 +436,14 @@ function viewBelagat(d){
 }
 
 function render(){
-  var d = state.data, h = '<h2 class="sr-only">Çözümleme sonucu</h2>';
+  var d = state.data, h = '';
   if(arr(d.uyarilar).length) h += '<div class="warn"><b>Uyarı</b><ul>'+d.uyarilar.map(function(u){return '<li>'+esc(u)+'</li>'}).join('')+'</ul></div>';
   h += '<div class="card sumline"><div class="ar" lang="ar" dir="rtl">'+esc(d.girdi)+'</div>'+
        (d.ceviri_tr?'<div><b>'+esc(d.ceviri_tr)+'</b></div>':'')+
        (d.cumle_turu?'<div class="meta">'+esc(d.cumle_turu)+'</div>':'')+
        (d.ozet_tr?'<div class="meta">'+esc(d.ozet_tr)+'</div>':'')+
        (d.demo?'<div class="meta">Örnek sonuç gösteriliyor.</div>':'')+
-       '<div class="row"><button type="button" id="copy">Metin olarak kopyala</button><span class="meta" id="copied"></span></div></div>';
+       '<div class="row"><button type="button" class="small" id="ttsRes">Dinle</button><button type="button" class="small" id="copy">Markdown kopyala</button><button type="button" class="small" id="share">Bağlantıyı kopyala</button><span class="meta" id="copied"></span></div></div>';
   h += '<div class="tabs" role="tablist" aria-label="Çözümleme katmanları">'+TABS.map(function(t){
     return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+t[1]+'</button>';
   }).join('')+'</div>';
@@ -355,22 +452,37 @@ function render(){
   $('out').innerHTML = h;
 }
 
-/* ---------- Kopyalama ---------- */
-function toText(d){
-  var L = [d.girdi, d.ceviri_tr||'', d.cumle_turu||'', ''];
+/* ---------- Kopyalama (Markdown) ---------- */
+function toMarkdown(d){
+  var L = ['# ' + d.girdi, ''];
+  if(d.ceviri_tr) L.push('**Çeviri:** ' + d.ceviri_tr);
+  if(d.cumle_turu) L.push('**Cümle türü:** ' + d.cumle_turu);
+  if(d.ozet_tr) L.push('**Özet:** ' + d.ozet_tr);
+  L.push('');
   arr(d.kelimeler).forEach(function(w){
-    L.push('== '+w.yuzey+' ('+(w.guven||'')+')');
-    L.push("İ'râb:"); arr(w.parcalar).forEach(function(p){L.push('  '+p.irab_ar)});
-    L.push('Kök: '+(w.kok||'')+' | Vezin: '+(w.vezin||'')+' | Bâb: '+(w.bab||'')+' | Tasrîf: '+(w.tasrif||''));
-    L.push('Anlam: '+(w.anlam_kok_tr||'')+' '+(w.anlam_baglam_tr||''));
-    if(w.nahiv_tr) L.push('Nahiv: '+w.nahiv_tr);
+    L.push('## ' + w.yuzey + ' (' + (w.guven||'') + ')');
+    L.push("- **İ'râb:**");
+    arr(w.parcalar).forEach(function(p){ L.push('  - ' + p.irab_ar + (p.etiket_tr ? ' (' + p.etiket_tr + ')' : '')); });
+    L.push('- **Sarf:** Kök: '+(w.kok||'—')+' | Vezin: '+(w.vezin||'—')+' | Bâb: '+(w.bab||'—')+' | Tasrîf: '+(w.tasrif||'—'));
+    if(w.anlam_kok_tr || w.anlam_baglam_tr) L.push('- **Anlam:** '+(w.anlam_kok_tr||'')+' '+(w.anlam_baglam_tr||''));
+    if(w.nahiv_tr) L.push('- **Nahiv:** '+w.nahiv_tr);
     L.push('');
   });
+  var vec = arr(d.vecihler);
+  if(vec.length){
+    L.push("## Alternatif İ'râb Vecihleri");
+    vec.forEach(function(v){ L.push('- **' + v.kelime + '** [' + (v.guven||'') + ']: ' + v.vecih_tr); });
+    L.push('');
+  }
   var b = d.belagat||{};
   [['Meânî',b.meani],['Beyân',b.beyan],["Bedî'",b.bedi]].forEach(function(s){
-    if(arr(s[1]).length){L.push(s[0]+':'); s[1].forEach(function(x){L.push('  - '+x.baslik+' ['+x.guven+']: '+(x.delil||'')+' | '+x.aciklama_tr)});}
+    if(arr(s[1]).length){
+      L.push('## Belâgat — ' + s[0]);
+      s[1].forEach(function(x){ L.push('- **'+x.baslik+'** ['+x.guven+']: '+(x.delil?x.delil+' — ':'')+x.aciklama_tr); });
+      L.push('');
+    }
   });
-  if(b.ozet_tr) L.push(b.ozet_tr);
+  if(b.ozet_tr) L.push('> ' + b.ozet_tr);
   return L.join('\n');
 }
 
@@ -388,6 +500,8 @@ function parseJson(t){
 }
 function normalize(d, input){
   d.girdi = input; d.uyarilar = arr(d.uyarilar).slice();
+  d.cumle_ogeleri = arr(d.cumle_ogeleri);
+  d.vecihler = arr(d.vecihler);
   d.kelimeler = arr(d.kelimeler).map(function(w){
     w.parcalar = arr(w.parcalar);
     if(!w.parcalar.length) w.parcalar = [{metin:w.yuzey||'',etiket_ar:'',etiket_tr:'',tur:'',irab_ar:''}];
@@ -398,7 +512,6 @@ function normalize(d, input){
   return d;
 }
 
-/* Sağlayıcı seçimi: Gemini (ücretsiz katman) varsayılan, Anthropic isteğe bağlı */
 var GEMINI_MODELS = {quick:'gemini-3.5-flash-lite', 'default':'gemini-3.5-flash', complex:'gemini-3.1-pro-preview'};
 var PROV = {
   gemini: {
@@ -418,17 +531,14 @@ function applyProvider(){
   $('provhelp').textContent = PROV[p].help;
 }
 
-/* Ortak vekil (Cloudflare Worker). Kullanıcı kendi anahtarını girmediyse bu kullanılır.
-   Worker'ı kurduktan sonra adresini buraya yaz, örn. 'https://irab-motoru.KULLANICI.workers.dev' */
 var PROXY_URL = 'https://irab-motoru.tcimen-jo.workers.dev';
 
-/* Gemini'yi çağırır: anahtar verilirse doğrudan Google'a, verilmezse vekile gider */
 async function callGemini(key, prompt, tier, signal){
   var res;
   if(key){
     var model = GEMINI_MODELS[tier] || GEMINI_MODELS['default'];
     var gen = {maxOutputTokens:8192, responseMimeType:'application/json'};
-    if(model==='gemini-3.5-flash') gen.thinkingConfig = {thinkingLevel:'minimal'}; /* hız için düşünme en düşük */
+    if(model==='gemini-3.5-flash') gen.thinkingConfig = {thinkingLevel:'minimal'};
     res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key), {
       method:'POST', signal:signal,
       headers:{'content-type':'application/json'},
@@ -452,7 +562,6 @@ async function callGemini(key, prompt, tier, signal){
   return {text:text, truncated: c.finishReason==='MAX_TOKENS'};
 }
 
-/* Anthropic API'yi doğrudan tarayıcıdan çağırır (kullanıcının kendi anahtarıyla) */
 async function callApi(key, prompt, tier, signal){
   var res = await fetch('https://api.anthropic.com/v1/messages', {
     method:'POST', signal:signal,
@@ -506,11 +615,14 @@ async function analyze(){
     }
     if(r.truncated) throw new Error('Yanıt yarıda kesildi. Metni kısaltıp tekrar dene.');
     state.data = normalize(parseJson(r.text), input);
-    state.tab = 'irab'; render(); setStatus('Hazır.');
+    state.tab = 'irab';
+    saveHistItem(input, state.data);
+    render();
+    setStatus('Hazır (' + Math.max(1, Math.round((Date.now()-t0)/1000)) + ' sn).');
   }catch(e){
     if(e && e.name==='AbortError') setStatus('Durduruldu.');
     else if(e && e.code==='not_granted') setStatus('Motor izni verilmedi.', true);
-    else if(e && (e.code==='rate_limited' || e.status===429)) setStatus('Çok sık istek gönderildi; biraz bekleyip tekrar dene.', true);
+    else if(e && (e.code==='rate_limited' || e.status===429)) setStatus('Ortak ücretsiz sınır doldu; birkaç dakika bekle veya aşağıdan kendi ücretsiz Gemini anahtarını gir.', true);
     else if(e && viaProxy && e.status===403) setStatus('Ortak sunucu bu adresten gelen isteği kabul etmedi. Sayfa sahibine bildir ya da kendi anahtarını gir.', true);
     else if(e && (e.status===401 || e.status===403 || (e.status===400 && /api key/i.test(e.message||'')))) setStatus('API anahtarı geçersiz. Ayardan kontrol et.', true);
     else if(e instanceof SyntaxError) setStatus('Yanıt okunamadı. Tekrar dene.', true);
@@ -521,8 +633,19 @@ async function analyze(){
 /* ---------- Olaylar ---------- */
 $('go').addEventListener('click', analyze);
 $('stop').addEventListener('click', function(){ if(ctl) ctl.abort(); });
+$('ttsInp').addEventListener('click', function(){ speakAr($('inp').value); });
 document.querySelectorAll('[data-ex]').forEach(function(b){
   b.addEventListener('click', function(){ $('inp').value = b.getAttribute('data-ex'); $('inp').focus(); });
+});
+$('histWrap').addEventListener('click', function(e){
+  if(e.target.id === 'histClear'){ store(HIST_KEY, null); renderHist(); setStatus('Geçmiş temizlendi.'); return; }
+  var b = e.target.closest('[data-hi]');
+  if(!b) return;
+  var item = loadHist()[+b.getAttribute('data-hi')];
+  if(!item) return;
+  $('inp').value = item.q;
+  state.data = item.d; state.tab = 'irab'; render();
+  setStatus('Geçmişten anında yüklendi (kota harcanmadı).');
 });
 $('provider').addEventListener('change', function(){ store('irab_provider', $('provider').value); applyProvider(); });
 $('savekey').addEventListener('click', function(){
@@ -536,15 +659,44 @@ $('clearkey').addEventListener('click', function(){
 $('out').addEventListener('click', function(e){
   var t = e.target.closest('[data-tab]');
   if(t){ state.tab = t.getAttribute('data-tab'); render(); return; }
+  var m = e.target.closest('[data-mode]');
+  if(m){ state.mode = m.getAttribute('data-mode'); store('irab_mode', state.mode); render(); return; }
+  if(e.target.id==='ttsRes'){ speakAr(state.data && state.data.girdi); return; }
   if(e.target.id==='copy'){
-    var txt = toText(state.data), el = $('copied');
+    var txt = toMarkdown(state.data), el = $('copied');
     try{
-      navigator.clipboard.writeText(txt).then(function(){ el.textContent='Kopyalandı.'; }, function(){ el.textContent='Kopyalanamadı.'; });
+      navigator.clipboard.writeText(txt).then(function(){ el.textContent='Markdown kopyalandı.'; }, function(){ el.textContent='Kopyalanamadı.'; });
     }catch(_){ el.textContent='Kopyalanamadı.'; }
   }
+  if(e.target.id==='share'){
+    var u = location.origin + location.pathname + '?q=' + encodeURIComponent((state.data && state.data.girdi) || $('inp').value.trim());
+    var el2 = $('copied');
+    try{
+      navigator.clipboard.writeText(u).then(function(){ el2.textContent='Paylaşım bağlantısı kopyalandı.'; }, function(){ el2.textContent='Kopyalanamadı.'; });
+    }catch(_){ el2.textContent='Kopyalanamadı.'; }
+  }
 });
+
 applyProvider();
+renderHist();
 render();
+
+/* YDS Kütüphanesi / paylaşım bağlantısı (?q=...) desteği */
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get('q');
+    if(!q || !q.trim()) return;
+    q = q.trim();
+    $('inp').value = q;
+    var cached = loadHist().find(function(x){ return x && x.q === q; });
+    if(cached){
+      state.data = cached.d; state.tab = 'irab'; render();
+      setStatus('Kayıtlı analizden yüklendi.');
+    }else if(/[\u0600-\u06FF]/.test(q)){
+      analyze();
+    }
+  }catch(_){}
+})();
 </script>
 </body>
 </html>
