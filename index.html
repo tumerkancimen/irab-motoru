@@ -7,10 +7,84 @@
 <meta name="description" content="Arapça kelime veya cümleyi i'râb, morfoloji, semantik ve belâgat yönünden çözümleyen araç.">
 <meta name="theme-color" content="#1f5f5b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5f5b'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23f5ead7' font-family='serif'%3Eإ%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/source-sans-3-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-serif-4-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <style>
+@font-face{
+  font-family:"Amiri";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("fonts/amiri-400-arabic.woff2") format("woff2");
+  unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face{
+  font-family:"Amiri";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("fonts/amiri-400-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:"Amiri";
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url("fonts/amiri-700-arabic.woff2") format("woff2");
+  unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face{
+  font-family:"Amiri";
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url("fonts/amiri-700-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:"Noto Naskh Arabic";
+  font-style:normal;
+  font-weight:400 600;
+  font-display:swap;
+  src:url("fonts/noto-naskh-arabic-var-arabic.woff2") format("woff2");
+  unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face{
+  font-family:"Source Sans 3";
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+  src:url("fonts/source-sans-3-var-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face{
+  font-family:"Source Sans 3";
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+  src:url("fonts/source-sans-3-var-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:"Source Serif 4";
+  font-style:normal;
+  font-weight:600 700;
+  font-display:swap;
+  src:url("fonts/source-serif-4-var-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face{
+  font-family:"Source Serif 4";
+  font-style:normal;
+  font-weight:600 700;
+  font-display:swap;
+  src:url("fonts/source-serif-4-var-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root{
   --bg:#f6f1e7;--paper:#fffdf8;--ink:#2a2622;--muted:#6f675d;--line:#e3d9c7;
   --accent:#1f5f5b;--accent-soft:#e2efed;--gold:#a8742a;--gold-soft:#f5ead7;
@@ -27,6 +101,7 @@
   --accent:#6cbab3;--accent-soft:#1f3533;--gold:#d6a65a;--gold-soft:#352a1b;
   --ok:#73c08a;--ok-soft:#1d3224;--bad:#e2847a;--bad-soft:#3a2220;--shadow:none;
   --p0:#8fb0ee;--p1:#e0a46b;--p2:#6fcf9f;--p3:#d9bd5a;--p4:#ee8f77;--p5:#a99be8;}}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 *{box-sizing:border-box}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
@@ -95,6 +170,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
     <p class="sub">Arapça kelime veya cümle yaz; morfoloji, nahiv, semantik ve belâgat çözümlemesi çıksın.</p>
   </header>
 
+  <main>
   <section class="card" aria-label="Giriş">
     <label for="inp">Arapça metin</label>
     <textarea id="inp" lang="ar" dir="rtl" spellcheck="false">فَأَسْقَيْنَاكُمُوهُ</textarea>
@@ -132,6 +208,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
   </section>
 
   <section id="out" aria-label="Sonuç"></section>
+  </main>
   <footer>Çıktı bir ön çözümlemedir; ödevde kullanmadan önce hocanın kabul ettiği kaynakla karşılaştır.</footer>
 </div>
 
@@ -262,7 +339,7 @@ function viewBelagat(d){
 }
 
 function render(){
-  var d = state.data, h = '';
+  var d = state.data, h = '<h2 class="sr-only">Çözümleme sonucu</h2>';
   if(arr(d.uyarilar).length) h += '<div class="warn"><b>Uyarı</b><ul>'+d.uyarilar.map(function(u){return '<li>'+esc(u)+'</li>'}).join('')+'</ul></div>';
   h += '<div class="card sumline"><div class="ar" lang="ar" dir="rtl">'+esc(d.girdi)+'</div>'+
        (d.ceviri_tr?'<div><b>'+esc(d.ceviri_tr)+'</b></div>':'')+
