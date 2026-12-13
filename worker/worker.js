@@ -1,10 +1,13 @@
 // İ'râb Motoru için Cloudflare Worker vekili.
 // Gemini anahtarı ve Turnstile gizli anahtarı burada (Secret olarak) saklanır; ziyaretçi anahtar girmez.
-// Gerekli Secrets: GEMINI_API_KEY, TURNSTILE_SECRET
-// Kötüye kullanım koruması (README.md'ye bak):
-//  - Turnstile sunucu tarafı Siteverify doğrulaması (action: "irab_analyze", yalnızca üretim alan adları).
-//  - RATE_LIMITER (Workers Rate Limiting bağlantısı): IP başına istek sınırı; yoksa isolate içi yedek sınır çalışır.
-//  - ALLOW_COMPLEX=1 (isteğe bağlı değişken): pahalı "complex" model seviyesini açar; varsayılan kapalıdır.
+// Gerekli Secrets: TURNSTILE_SECRET, GEMINI_API_KEY (isteğe bağlı olarak yalnızca AI binding ile de çalışır)
+// Önerilen Bindings:
+//  - RATE_LIMITER (Workers Rate Limiting): IP başına istek sınırı; yoksa isolate içi yedek sınır çalışır.
+//  - IRAB_CACHE (Workers KV): Başarılı çözümleri önbelleğe alır; aynı metin 0 kota ile anında döner.
+//  - AI (Workers AI): Tüm Gemini modelleri 429/hata verirse acil durum yedeği olarak devreye girer.
+// İsteğe bağlı değişkenler:
+//  - ALLOW_COMPLEX=1: pahalı "complex" model seviyesini açar; varsayılan kapalıdır.
+//  - TURNSTILE_HOSTNAMES: virgülle ayrılmış izinli alan adları (localhost asla kabul edilmez).
 
 const ALLOWED_ORIGINS = [
   'https://tumerkancimen.com',
@@ -17,13 +20,57 @@ const DEFAULT_TURNSTILE_HOSTNAMES = [
   'tumerkancimen.github.io'
 ];
 const TURNSTILE_ACTION = 'irab_analyze';
-const MODELS = {
-  quick: 'gemini-3.5-flash-lite',
-  default: 'gemini-3.5-flash',
-  complex: 'gemini-3.1-pro-preview'
+
+// Her hız seviyesi için Gemini otomatik model yedekleme zinciri.
+// Ücretsiz katmanda her modelin kotası ayrı sayıldığı için 429/503/404 durumunda sıradaki denenir.
+const GEMINI_CHAINS = {
+  quick: [
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemini-4-hydrogen'
+  ],
+  default: [
+    'gemini-3.5-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-4-hydrogen'
+  ],
+  complex: [
+    'gemini-3.1-pro-preview',
+    'gemini-3.8-flash',
+    'gemini-4-hydrogen',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash'
+  ]
 };
+
+// Tüm Gemini modelleri dolarsa devreye giren Cloudflare Workers AI acil durum zinciri.
+const WORKERS_AI_MODELS = [
+  {
+    id: '@cf/google/gemma-4-26b-a4b-it',
+    opts: {
+      max_tokens: 4096,
+      chat_template_kwargs: { enable_thinking: false },
+      response_format: { type: 'json_object' }
+    }
+  },
+  {
+    id: '@cf/meta/llama-4-scout-17b-16e-instruct',
+    opts: {
+      max_tokens: 4096,
+      response_format: { type: 'json_object' }
+    }
+  }
+];
+
 const MAX_PROMPT_CHARS = 8000;
 const MAX_BODY_BYTES = 24000;
+const CACHE_TTL_GEMINI_SEC = 60 * 60 * 24 * 30; // 30 gün
+const CACHE_TTL_FALLBACK_SEC = 60 * 60 * 24;    // 24 saat (Gemini kotası yenilenince tazelensin)
+const GEMINI_TIMEOUT_MS = 22000;
 
 // Yedek sınırlayıcı: RATE_LIMITER bağlantısı tanımlı değilse isolate başına IP'den dakikada en çok 12 istek.
 const WINDOW_MS = 60000, MAX_PER_WINDOW = 12;
@@ -91,19 +138,202 @@ function cors(origin) {
     'access-control-allow-origin': origin,
     'access-control-allow-methods': 'POST, OPTIONS',
     'access-control-allow-headers': 'content-type',
+    'access-control-expose-headers': 'x-irab-cache, x-irab-provider, x-irab-model',
     'vary': 'origin'
   };
 }
 
-function json(obj, status, origin) {
+function json(obj, status, origin, extraHeaders) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'content-type': 'application/json', ...cors(origin) }
+    headers: { 'content-type': 'application/json', ...cors(origin), ...(extraHeaders || {}) }
   });
 }
 
+async function makeCacheKey(tier, prompt) {
+  const bytes = new TextEncoder().encode(tier + '\n' + prompt.trim());
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  return 'v1:' + tier + ':' + hex;
+}
+
+function extractValidIrabJson(rawText) {
+  if (typeof rawText !== 'string' || !rawText) return null;
+  const a = rawText.indexOf('{');
+  const b = rawText.lastIndexOf('}');
+  if (a < 0 || b < a) return null;
+  try {
+    const parsed = JSON.parse(rawText.slice(a, b + 1));
+    if (parsed && Array.isArray(parsed.kelimeler) && parsed.kelimeler.length > 0) {
+      return rawText.slice(a, b + 1);
+    }
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+function buildGeminiConfig(model) {
+  const gen = { maxOutputTokens: 8192, responseMimeType: 'application/json' };
+  if (model === 'gemini-3.5-flash' || model === 'gemini-3.5-flash-lite') {
+    gen.thinkingConfig = { thinkingLevel: 'minimal' };
+  } else if (model === 'gemini-3.6-flash' || model === 'gemini-3.8-flash' || model === 'gemini-4-hydrogen') {
+    gen.thinkingConfig = { thinkingLevel: 'low' };
+  }
+  return gen;
+}
+
+function summarizeUpstreamError(rawText) {
+  try {
+    const j = JSON.parse(rawText);
+    const err = j && j.error;
+    if (err) {
+      return {
+        status: err.status || null,
+        code: err.code || null,
+        message: typeof err.message === 'string' ? err.message.slice(0, 220) : ''
+      };
+    }
+  } catch (_) {}
+  return { message: String(rawText || '').slice(0, 220) };
+}
+
+async function tryGeminiChain(prompt, tier, apiKey) {
+  const chain = GEMINI_CHAINS[tier] || GEMINI_CHAINS.default;
+  let sawRateLimit = false;
+  let lastStatus = 502;
+
+  for (const model of chain) {
+    try {
+      const upstream = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey),
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: buildGeminiConfig(model)
+          })
+        }
+      );
+
+      const raw = await upstream.text();
+      if (!upstream.ok) {
+        lastStatus = upstream.status;
+        if (upstream.status === 429) sawRateLimit = true;
+        const summary = summarizeUpstreamError(raw);
+        console.error(JSON.stringify({
+          event: 'gemini_attempt_failed',
+          model,
+          httpStatus: upstream.status,
+          error: summary
+        }));
+        // Anahtar geçersiz veya yetkisizse diğer Gemini modellerini denemeye gerek yok.
+        if (upstream.status === 401 || upstream.status === 403 || (upstream.status === 400 && /api[_ ]?key/i.test(summary.message || ''))) {
+          break;
+        }
+        continue;
+      }
+
+      let parsedResp;
+      try { parsedResp = JSON.parse(raw); } catch (_) { continue; }
+      const cand = Array.isArray(parsedResp.candidates) ? parsedResp.candidates[0] : null;
+      const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
+      const text = parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('');
+      const truncated = cand && cand.finishReason === 'MAX_TOKENS';
+      const validJson = !truncated ? extractValidIrabJson(text) : null;
+
+      if (!text || truncated || !validJson) {
+        console.error(JSON.stringify({
+          event: 'gemini_invalid_payload',
+          model,
+          finishReason: cand && cand.finishReason ? cand.finishReason : 'empty'
+        }));
+        continue;
+      }
+
+      return {
+        ok: true,
+        provider: 'gemini',
+        model,
+        body: raw,
+        cacheable: true
+      };
+    } catch (err) {
+      console.error(JSON.stringify({
+        event: 'gemini_attempt_exception',
+        model,
+        message: err && err.message ? String(err.message).slice(0, 180) : 'unknown'
+      }));
+    }
+  }
+
+  return { ok: false, sawRateLimit, lastStatus };
+}
+
+async function tryWorkersAiChain(prompt, aiBinding) {
+  if (!aiBinding || typeof aiBinding.run !== 'function') {
+    return { ok: false };
+  }
+
+  for (const spec of WORKERS_AI_MODELS) {
+    try {
+      const res = await aiBinding.run(spec.id, {
+        messages: [{ role: 'user', content: prompt }],
+        ...spec.opts
+      });
+
+      let text = '';
+      let finishReason = 'STOP';
+      if (res && Array.isArray(res.choices) && res.choices[0] && res.choices[0].message) {
+        const msg = res.choices[0].message;
+        if (typeof msg.content === 'string') text = msg.content;
+        if (res.choices[0].finish_reason === 'length') finishReason = 'MAX_TOKENS';
+      } else if (res && typeof res.response === 'string') {
+        text = res.response;
+      } else if (res && res.response && typeof res.response === 'object') {
+        text = JSON.stringify(res.response);
+      }
+
+      const validJson = finishReason !== 'MAX_TOKENS' ? extractValidIrabJson(text) : null;
+      if (!validJson) {
+        console.error(JSON.stringify({
+          event: 'workers_ai_invalid_payload',
+          model: spec.id,
+          finishReason
+        }));
+        continue;
+      }
+
+      const envelope = JSON.stringify({
+        candidates: [{
+          content: { parts: [{ text: validJson }] },
+          finishReason
+        }]
+      });
+
+      return {
+        ok: true,
+        provider: 'workers-ai',
+        model: spec.id,
+        body: envelope,
+        cacheable: true
+      };
+    } catch (err) {
+      console.error(JSON.stringify({
+        event: 'workers_ai_failed',
+        model: spec.id,
+        message: err && err.message ? String(err.message).slice(0, 180) : 'unknown'
+      }));
+    }
+  }
+
+  return { ok: false };
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('origin') || '';
     const okOrigin = ALLOWED_ORIGINS.includes(origin);
 
@@ -112,8 +342,8 @@ export default {
     }
     if (!okOrigin) return json({ error: { message: 'İzin verilmeyen kaynak: ' + origin } }, 403, ALLOWED_ORIGINS[0]);
     if (request.method !== 'POST') return json({ error: { message: 'Yalnızca POST.' } }, 405, origin);
-    if (!env.GEMINI_API_KEY) return json({ error: { message: 'Sunucuda GEMINI_API_KEY tanımlı değil.' } }, 500, origin);
     if (!env.TURNSTILE_SECRET) return json({ error: { message: 'Sunucuda TURNSTILE_SECRET tanımlı değil.' } }, 500, origin);
+    if (!env.GEMINI_API_KEY && !env.AI) return json({ error: { message: 'Sunucuda analiz sağlayıcısı tanımlı değil.' } }, 500, origin);
 
     if (Number(request.headers.get('content-length') || 0) > MAX_BODY_BYTES) {
       return json({ error: { message: 'İstek çok büyük.' } }, 413, origin);
@@ -143,28 +373,88 @@ export default {
     if (!prompt || prompt.length > MAX_PROMPT_CHARS) {
       return json({ error: { message: 'Metin boş ya da çok uzun.' } }, 400, origin);
     }
-    const tier = body.tier === 'complex' && env.ALLOW_COMPLEX !== '1' ? 'default' : body.tier;
-    const model = Object.prototype.hasOwnProperty.call(MODELS, tier) ? MODELS[tier] : MODELS.default;
 
-    const gen = { maxOutputTokens: 8192, responseMimeType: 'application/json' };
-    if (model === 'gemini-3.5-flash') gen.thinkingConfig = { thinkingLevel: 'minimal' };
+    const tier = body.tier === 'complex' && env.ALLOW_COMPLEX === '1'
+      ? 'complex'
+      : (body.tier === 'quick' ? 'quick' : 'default');
 
-    const upstream = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(env.GEMINI_API_KEY),
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: gen })
+    // 1. Katman: Ortak KV Önbelleği (0 kota, anında yanıt)
+    let cacheKey = '';
+    if (env.IRAB_CACHE && typeof env.IRAB_CACHE.get === 'function') {
+      try {
+        cacheKey = await makeCacheKey(tier, prompt);
+        const cached = await env.IRAB_CACHE.get(cacheKey);
+        if (cached) {
+          console.log(JSON.stringify({ event: 'analysis_ok', provider: 'cache', tier, cache: 'HIT' }));
+          return new Response(cached, {
+            status: 200,
+            headers: {
+              'content-type': 'application/json',
+              'x-irab-cache': 'HIT',
+              'x-irab-provider': 'cache',
+              ...cors(origin)
+            }
+          });
+        }
+      } catch (err) {
+        console.error(JSON.stringify({
+          event: 'kv_read_failed',
+          message: err && err.message ? String(err.message).slice(0, 140) : 'unknown'
+        }));
       }
-    );
-    const text = await upstream.text();
-    if (!upstream.ok) {
-      // Üst servisin ham hata metni (anahtar/proje ayrıntısı içerebilir) ziyaretçiye iletilmez.
-      return json({ error: { message: 'Çözümleme servisi hata verdi (' + upstream.status + ').' } }, upstream.status === 429 ? 429 : 502, origin);
     }
-    return new Response(text, {
-      status: upstream.status,
-      headers: { 'content-type': 'application/json', ...cors(origin) }
+
+    // 2. Katman: Gemini otomatik model yedekleme zinciri
+    let result = { ok: false, sawRateLimit: false, lastStatus: 502 };
+    if (env.GEMINI_API_KEY) {
+      result = await tryGeminiChain(prompt, tier, env.GEMINI_API_KEY);
+    }
+
+    // 3. Katman: Acil durum yedeği — Cloudflare Workers AI
+    if (!result.ok && env.AI) {
+      const aiRes = await tryWorkersAiChain(prompt, env.AI);
+      if (aiRes.ok) {
+        result = aiRes;
+      }
+    }
+
+    if (!result.ok) {
+      return json(
+        { error: { message: 'Çözümleme servisi şu an yoğun (' + (result.sawRateLimit ? 429 : result.lastStatus) + ').' } },
+        result.sawRateLimit ? 429 : 502,
+        origin
+      );
+    }
+
+    console.log(JSON.stringify({
+      event: 'analysis_ok',
+      provider: result.provider,
+      model: result.model,
+      tier,
+      cache: 'MISS'
+    }));
+
+    if (result.cacheable && cacheKey && env.IRAB_CACHE && typeof env.IRAB_CACHE.put === 'function') {
+      const ttl = result.provider === 'gemini' ? CACHE_TTL_GEMINI_SEC : CACHE_TTL_FALLBACK_SEC;
+      ctx.waitUntil(
+        env.IRAB_CACHE.put(cacheKey, result.body, { expirationTtl: ttl }).catch(err => {
+          console.error(JSON.stringify({
+            event: 'kv_write_failed',
+            message: err && err.message ? String(err.message).slice(0, 140) : 'unknown'
+          }));
+        })
+      );
+    }
+
+    return new Response(result.body, {
+      status: 200,
+      headers: {
+        'content-type': 'application/json',
+        'x-irab-cache': 'MISS',
+        'x-irab-provider': result.provider,
+        'x-irab-model': result.model,
+        ...cors(origin)
+      }
     });
   }
 };

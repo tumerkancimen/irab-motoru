@@ -884,7 +884,9 @@ async function callGemini(key, prompt, tier, signal, turnstileToken){
   var c = arr(j.candidates)[0] || {};
   var text = arr(c.content && c.content.parts).map(function(p){return p.text||''}).join('');
   if(!text) throw new Error('Gemini boş yanıt döndürdü' + (c.finishReason ? ' ('+c.finishReason+')' : '') + '. Tekrar dene.');
-  return {text:text, truncated: c.finishReason==='MAX_TOKENS'};
+  var cacheHit = !key && res.headers.get('x-irab-cache') === 'HIT';
+  var viaFallback = !key && res.headers.get('x-irab-provider') === 'workers-ai';
+  return {text:text, truncated: c.finishReason==='MAX_TOKENS', cacheHit: cacheHit, viaFallback: viaFallback};
 }
 
 async function callApi(key, prompt, tier, signal){
@@ -951,7 +953,8 @@ async function analyze(){
     state.tab = 'irab';
     saveHistItem(input, state.data);
     render();
-    setStatus('Hazır (' + Math.max(1, Math.round((Date.now()-t0)/1000)) + ' sn).');
+    var sec = Math.max(1, Math.round((Date.now()-t0)/1000));
+    setStatus(r.cacheHit ? 'Hazır (ortak önbellekten anında yüklendi).' : (r.viaFallback ? 'Hazır (yedek motor, ' + sec + ' sn).' : 'Hazır (' + sec + ' sn).'));
   }catch(e){
     if(e && e.name==='AbortError') setStatus('Durduruldu.');
     else if(e && e.code==='turnstile_failed') setStatus(e.message || 'Bot doğrulaması tamamlanamadı. Doğrulama kutusunu onaylayıp tekrar dene.', true);
