@@ -63,13 +63,14 @@ a{color:var(--accent)}
 .brandlogo{width:42px;height:42px;flex:none;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(216,177,95,.45)}
 .brand b{display:block;font:700 1.05rem/1.15 var(--serif);letter-spacing:.01em;color:var(--bar-ink)}
 .brand small{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,239,228,.82);margin-top:2px}
-.eco-links{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.eco-links{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
 .eco-links a{
-  display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;
+  display:inline-flex;align-items:center;min-height:34px;padding:4px 11px;border-radius:999px;
   border:1px solid rgba(216,177,95,.42);background:rgba(216,177,95,.12);
-  color:#f3d992;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap;
+  color:#f3d992;font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap;
 }
 .eco-links a:hover{background:rgba(216,177,95,.24);border-color:#f3d992;color:#fff}
+@media (max-width:680px){.eco-links a.eco-extra{display:none}}
 .eco-links .theme-btn{
   display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;
   border-radius:999px;border:1px solid rgba(216,177,95,.48);background:rgba(216,177,95,.14);color:#f3d992;cursor:pointer;
@@ -236,7 +237,10 @@ footer a:hover{text-decoration:underline}
       <nav class="eco-links" aria-label="Aibic ekosistemi">
         <button type="button" id="themeBtn" class="theme-btn" aria-label="Karanlık moda geç" title="Tema değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
         <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS ↗</a>
-        <a href="https://tumerkancimen.com/">tumerkancimen.com ↗</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/belagat/">Belâgat ↗</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/harita/">Harita ↗</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/lehce/">Lehçe ↗</a>
+        <a href="https://tumerkancimen.com/">Site ↗</a>
       </nav>
     </div>
   </div>
@@ -295,7 +299,7 @@ footer a:hover{text-decoration:underline}
 
   <footer>
     Çıktı bir ön çözümlemedir; akademik ödevde kullanmadan önce klasik kaynakla karşılaştır.<br>
-    <a href="https://tumerkancimen.com/">tumerkancimen.com</a> · <a href="https://tumerkancimen.com/yds-yokdil-arapca/">Aibic YDS Arapça</a> · <a href="https://www.instagram.com/aibic.tr/" target="_blank" rel="noopener">@aibic.tr</a>
+    <a href="https://tumerkancimen.com/">tumerkancimen.com</a> · <a href="https://tumerkancimen.com/yds-yokdil-arapca/">Aibic YDS Arapça</a> · <a href="https://tumerkancimen.com/belagat/">Belâgat Atölyesi</a> · <a href="https://tumerkancimen.com/harita/">Harita</a> · <a href="https://tumerkancimen.com/lehce/">Lehçe Sözlüğü</a> · <a href="https://www.instagram.com/aibic.tr/" target="_blank" rel="noopener">@aibic.tr</a>
   </footer>
 </main>
 
