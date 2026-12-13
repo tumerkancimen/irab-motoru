@@ -1,13 +1,10 @@
 // İ'râb Motoru için Cloudflare Worker vekili.
 // Gemini anahtarı ve Turnstile gizli anahtarı burada (Secret olarak) saklanır; ziyaretçi anahtar girmez.
 // Gerekli Secrets: TURNSTILE_SECRET, GEMINI_API_KEY (isteğe bağlı olarak yalnızca AI binding ile de çalışır)
-// Önerilen Bindings:
+// Bindings:
 //  - RATE_LIMITER (Workers Rate Limiting): IP başına istek sınırı; yoksa isolate içi yedek sınır çalışır.
-//  - IRAB_CACHE (Workers KV): Başarılı çözümleri önbelleğe alır; aynı metin 0 kota ile anında döner.
-//  - AI (Workers AI): Tüm Gemini modelleri 429/hata verirse acil durum yedeği olarak devreye girer.
-// İsteğe bağlı değişkenler:
-//  - ALLOW_COMPLEX=1: pahalı "complex" model seviyesini açar; varsayılan kapalıdır.
-//  - TURNSTILE_HOSTNAMES: virgülle ayrılmış izinli alan adları (localhost asla kabul edilmez).
+//  - IRAB_CACHE (Workers KV): Başarılı çözümleri önbelleğe alır + hata veren Gemini modelleri için kısa soğuma (circuit breaker) tutar.
+//  - AI (Workers AI): Gemini modelleri 429/503/zaman aşımı verirse hızlıca devreye girer.
 
 const ALLOWED_ORIGINS = [
   'https://tumerkancimen.com',
@@ -21,8 +18,6 @@ const DEFAULT_TURNSTILE_HOSTNAMES = [
 ];
 const TURNSTILE_ACTION = 'irab_analyze';
 
-// Her hız seviyesi için Gemini otomatik model yedekleme zinciri.
-// Ücretsiz katmanda her modelin kotası ayrı sayıldığı için 429/503/404 durumunda sıradaki denenir.
 const GEMINI_CHAINS = {
   quick: [
     'gemini-3.5-flash-lite',
@@ -47,12 +42,14 @@ const GEMINI_CHAINS = {
   ]
 };
 
-// Tüm Gemini modelleri dolarsa devreye giren Cloudflare Workers AI acil durum zinciri.
+const WORKERS_AI_SYSTEM =
+  'Return ONLY compact minified single-line JSON (no indentation, no extra whitespace, no markdown fences). Keep every Turkish explanation very short (at most 1 concise sentence).';
+
 const WORKERS_AI_MODELS = [
   {
     id: '@cf/google/gemma-4-26b-a4b-it',
     opts: {
-      max_tokens: 4096,
+      max_tokens: 3072,
       chat_template_kwargs: { enable_thinking: false },
       response_format: { type: 'json_object' }
     }
@@ -60,7 +57,7 @@ const WORKERS_AI_MODELS = [
   {
     id: '@cf/meta/llama-4-scout-17b-16e-instruct',
     opts: {
-      max_tokens: 4096,
+      max_tokens: 3072,
       response_format: { type: 'json_object' }
     }
   }
@@ -69,8 +66,12 @@ const WORKERS_AI_MODELS = [
 const MAX_PROMPT_CHARS = 8000;
 const MAX_BODY_BYTES = 24000;
 const CACHE_TTL_GEMINI_SEC = 60 * 60 * 24 * 30; // 30 gün
-const CACHE_TTL_FALLBACK_SEC = 60 * 60 * 24;    // 24 saat (Gemini kotası yenilenince tazelensin)
-const GEMINI_TIMEOUT_MS = 22000;
+const CACHE_TTL_FALLBACK_SEC = 60 * 60 * 24;    // 24 saat
+const COOLDOWN_429_SEC = 600;                   // Kota dolan model 10 dk atlanır
+const COOLDOWN_5XX_SEC = 90;                    // Yoğun/zaman aşımı veren model 90 sn atlanır
+const GEMINI_PER_MODEL_TIMEOUT_MS = 7500;       // Tek Gemini denemesi en çok 7.5 sn
+const GEMINI_TOTAL_BUDGET_MS = 11000;           // Gemini için toplam üst bütçe 11 sn
+const GEMINI_MAX_ATTEMPTS = 2;                  // Tek istekte en çok 2 aktif Gemini modeli denenir
 
 // Yedek sınırlayıcı: RATE_LIMITER bağlantısı tanımlı değilse isolate başına IP'den dakikada en çok 12 istek.
 const WINDOW_MS = 60000, MAX_PER_WINDOW = 12;
@@ -95,7 +96,6 @@ function getExpectedHostnames(env) {
   const raw = typeof env.TURNSTILE_HOSTNAMES === 'string' && env.TURNSTILE_HOSTNAMES.trim()
     ? env.TURNSTILE_HOSTNAMES.split(',').map(h => h.trim()).filter(Boolean)
     : DEFAULT_TURNSTILE_HOSTNAMES;
-  // Üretim doğrulamasında localhost / 127.0.0.1 asla kabul edilmez.
   return new Set(raw.filter(h => h !== 'localhost' && h !== '127.0.0.1'));
 }
 
@@ -115,13 +115,12 @@ async function verifyTurnstile(token, clientIp, env) {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(8000),
       body: form
     });
     if (!r.ok) return false;
     result = await r.json();
   } catch (_) {
-    // Ağ hatası, 2xx dışı yanıt veya bozuk JSON: güvenli tarafta kal (fail closed).
     return false;
   }
 
@@ -198,19 +197,49 @@ function summarizeUpstreamError(rawText) {
   return { message: String(rawText || '').slice(0, 220) };
 }
 
-async function tryGeminiChain(prompt, tier, apiKey) {
-  const chain = GEMINI_CHAINS[tier] || GEMINI_CHAINS.default;
+function markCooldown(kv, ctx, model, ttlSec, reason) {
+  if (!kv || typeof kv.put !== 'function') return;
+  const ttl = Math.max(60, ttlSec); // KV minimum expirationTtl is 60s
+  ctx.waitUntil(
+    kv.put('cd:' + model, reason, { expirationTtl: ttl }).catch(() => {})
+  );
+}
+
+async function getActiveGeminiModels(chain, kv) {
+  if (!kv || typeof kv.get !== 'function') return chain;
+  try {
+    const flags = await Promise.all(chain.map(m => kv.get('cd:' + m).catch(() => null)));
+    return chain.filter((_, i) => !flags[i]);
+  } catch (_) {
+    return chain;
+  }
+}
+
+async function tryGeminiChain(prompt, tier, apiKey, kv, ctx) {
+  const fullChain = GEMINI_CHAINS[tier] || GEMINI_CHAINS.default;
+  const activeChain = await getActiveGeminiModels(fullChain, kv);
+  if (!activeChain.length) {
+    console.log(JSON.stringify({ event: 'gemini_all_in_cooldown', tier }));
+    return { ok: false, sawRateLimit: true, lastStatus: 429 };
+  }
+
+  const modelsToTry = activeChain.slice(0, GEMINI_MAX_ATTEMPTS);
+  const startedAt = Date.now();
   let sawRateLimit = false;
   let lastStatus = 502;
 
-  for (const model of chain) {
+  for (const model of modelsToTry) {
+    const remaining = GEMINI_TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if (remaining < 2500) break;
+    const timeoutMs = Math.min(GEMINI_PER_MODEL_TIMEOUT_MS, remaining);
+
     try {
       const upstream = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey),
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeoutMs),
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: buildGeminiConfig(model)
@@ -221,7 +250,12 @@ async function tryGeminiChain(prompt, tier, apiKey) {
       const raw = await upstream.text();
       if (!upstream.ok) {
         lastStatus = upstream.status;
-        if (upstream.status === 429) sawRateLimit = true;
+        if (upstream.status === 429) {
+          sawRateLimit = true;
+          markCooldown(kv, ctx, model, COOLDOWN_429_SEC, '429');
+        } else if (upstream.status >= 500 || upstream.status === 404) {
+          markCooldown(kv, ctx, model, COOLDOWN_5XX_SEC, String(upstream.status));
+        }
         const summary = summarizeUpstreamError(raw);
         console.error(JSON.stringify({
           event: 'gemini_attempt_failed',
@@ -229,7 +263,6 @@ async function tryGeminiChain(prompt, tier, apiKey) {
           httpStatus: upstream.status,
           error: summary
         }));
-        // Anahtar geçersiz veya yetkisizse diğer Gemini modellerini denemeye gerek yok.
         if (upstream.status === 401 || upstream.status === 403 || (upstream.status === 400 && /api[_ ]?key/i.test(summary.message || ''))) {
           break;
         }
@@ -261,6 +294,7 @@ async function tryGeminiChain(prompt, tier, apiKey) {
         cacheable: true
       };
     } catch (err) {
+      markCooldown(kv, ctx, model, COOLDOWN_5XX_SEC, 'timeout');
       console.error(JSON.stringify({
         event: 'gemini_attempt_exception',
         model,
@@ -280,7 +314,10 @@ async function tryWorkersAiChain(prompt, aiBinding) {
   for (const spec of WORKERS_AI_MODELS) {
     try {
       const res = await aiBinding.run(spec.id, {
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          { role: 'system', content: WORKERS_AI_SYSTEM },
+          { role: 'user', content: prompt }
+        ],
         ...spec.opts
       });
 
@@ -378,7 +415,7 @@ export default {
       ? 'complex'
       : (body.tier === 'quick' ? 'quick' : 'default');
 
-    // 1. Katman: Ortak KV Önbelleği (0 kota, anında yanıt)
+    // 1. Katman: Ortak KV Önbelleği
     let cacheKey = '';
     if (env.IRAB_CACHE && typeof env.IRAB_CACHE.get === 'function') {
       try {
@@ -404,10 +441,10 @@ export default {
       }
     }
 
-    // 2. Katman: Gemini otomatik model yedekleme zinciri
+    // 2. Katman: Gemini hızlı yedekleme zinciri (soğuma + kısa zaman bütçesi)
     let result = { ok: false, sawRateLimit: false, lastStatus: 502 };
     if (env.GEMINI_API_KEY) {
-      result = await tryGeminiChain(prompt, tier, env.GEMINI_API_KEY);
+      result = await tryGeminiChain(prompt, tier, env.GEMINI_API_KEY, env.IRAB_CACHE, ctx);
     }
 
     // 3. Katman: Acil durum yedeği — Cloudflare Workers AI

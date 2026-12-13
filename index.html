@@ -925,6 +925,7 @@ async function analyze(){
   }
   ctl = new AbortController(); busy(true);
   setStatus('Analiz ediliyor…');
+  var tickTimer = null, timeoutTimer = null, timedOut = false;
   try{
     var t0 = Date.now(), r;
     if(viaProxy){
@@ -935,9 +936,19 @@ async function analyze(){
         te.code = 'turnstile_failed';
         throw te;
       }
+      t0 = Date.now();
       setStatus('Analiz ediliyor…');
+      tickTimer = setInterval(function(){
+        var s = Math.round((Date.now()-t0)/1000);
+        if(s >= 1) setStatus('Analiz ediliyor… ' + s + ' sn' + (s >= 9 ? ' (yedek motor hazırlanıyor)' : ''));
+      }, 1000);
+      timeoutTimer = setTimeout(function(){ timedOut = true; if(ctl) ctl.abort(); }, 45000);
       r = await callGemini(null, PROMPT+input, $('speed').value, ctl.signal, tsTok);
     }else if(key){
+      tickTimer = setInterval(function(){
+        var s = Math.round((Date.now()-t0)/1000);
+        if(s >= 1) setStatus('Analiz ediliyor… ' + s + ' sn');
+      }, 1000);
       r = await (prov==='gemini' ? callGemini : callApi)(key, PROMPT+input, $('speed').value, ctl.signal);
     }else{
       r = await sample(PROMPT+input, {
@@ -956,7 +967,7 @@ async function analyze(){
     var sec = Math.max(1, Math.round((Date.now()-t0)/1000));
     setStatus(r.cacheHit ? 'Hazır (ortak önbellekten anında yüklendi).' : (r.viaFallback ? 'Hazır (yedek motor, ' + sec + ' sn).' : 'Hazır (' + sec + ' sn).'));
   }catch(e){
-    if(e && e.name==='AbortError') setStatus('Durduruldu.');
+    if(e && e.name==='AbortError') setStatus(timedOut ? 'Sunucu zaman aşımına uğradı. Tekrar dene.' : 'Durduruldu.', timedOut);
     else if(e && e.code==='turnstile_failed') setStatus(e.message || 'Bot doğrulaması tamamlanamadı. Doğrulama kutusunu onaylayıp tekrar dene.', true);
     else if(e && e.code==='not_granted') setStatus('Motor izni verilmedi.', true);
     else if(e && (e.code==='rate_limited' || e.status===429)) setStatus('Ortak ücretsiz sınır doldu; birkaç dakika bekle veya aşağıdan kendi ücretsiz Gemini anahtarını gir.', true);
@@ -965,6 +976,8 @@ async function analyze(){
     else if(e instanceof SyntaxError) setStatus('Yanıt okunamadı. Tekrar dene.', true);
     else setStatus((e && e.message) ? e.message : 'Analiz başarısız oldu.', true);
   }finally{
+    if(tickTimer) clearInterval(tickTimer);
+    if(timeoutTimer) clearTimeout(timeoutTimer);
     if(viaProxy) resetTurnstile();
     busy(false);
   }
