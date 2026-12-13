@@ -511,7 +511,7 @@ function render(){
        (d.cumle_turu?'<div class="meta">'+esc(d.cumle_turu)+'</div>':'')+
        (d.ozet_tr?'<div class="meta">'+esc(d.ozet_tr)+'</div>':'')+
        (d.demo?'<div class="meta">Örnek sonuç gösteriliyor.</div>':'')+
-       '<div class="row"><button type="button" class="small" id="ttsRes">Dinle</button><button type="button" class="small" id="copy">Markdown kopyala</button><button type="button" class="small" id="share">Bağlantıyı kopyala</button><span class="meta" id="copied"></span></div></div>';
+       '<div class="row"><button type="button" class="small" id="ttsRes">Dinle</button><button type="button" class="small" id="dlPng">Kart indir (PNG)</button><button type="button" class="small" id="copy">Markdown kopyala</button><button type="button" class="small" id="share">Bağlantıyı kopyala</button><span class="meta" id="copied"></span></div></div>';
   h += '<div class="tabs" role="tablist" aria-label="Çözümleme katmanları">'+TABS.map(function(t){
     return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+t[1]+'</button>';
   }).join('')+'</div>';
@@ -552,6 +552,198 @@ function toMarkdown(d){
   });
   if(b.ozet_tr) L.push('> ' + b.ozet_tr);
   return L.join('\n');
+}
+
+/* ---------- Kalemü'l-İlm PNG Çözümleme Kartı ---------- */
+function wrapCanvasText(ctx, text, maxW, maxLines){
+  var words = String(text||'').trim().split(/\s+/).filter(Boolean);
+  var lines = [], cur = '';
+  for(var i=0;i<words.length;i++){
+    var test = cur ? cur + ' ' + words[i] : words[i];
+    if(ctx.measureText(test).width > maxW && cur){
+      lines.push(cur);
+      cur = words[i];
+      if(maxLines && lines.length >= maxLines - 1) break;
+    }else{
+      cur = test;
+    }
+  }
+  if(cur) lines.push(cur);
+  if(maxLines && lines.length > maxLines){
+    lines = lines.slice(0, maxLines);
+    lines[maxLines-1] = lines[maxLines-1].replace(/\s*\S*$/, '') + '…';
+  }
+  return lines;
+}
+function loadImg(src){
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ resolve(null); };
+    img.src = src;
+  });
+}
+async function exportPngCard(d){
+  if(!d) return;
+  if(document.fonts && document.fonts.ready){ try{ await document.fonts.ready; }catch(_){} }
+  var W = 1080, H = 1350;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+
+  // 1. Sinematik Gece & Zümrüt arka plan
+  var bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#06110E');
+  bg.addColorStop(0.55, '#0B241C');
+  bg.addColorStop(1, '#06110E');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Altın radyal ışık halesi
+  var glow = ctx.createRadialGradient(W/2, 260, 20, W/2, 260, 520);
+  glow.addColorStop(0, 'rgba(214,176,94,0.16)');
+  glow.addColorStop(1, 'rgba(214,176,94,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // İnce çift altın çerçeve
+  ctx.strokeStyle = 'rgba(214,176,94,0.36)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.strokeStyle = 'rgba(214,176,94,0.16)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  // 2. Üst başlık + Aibic logosu
+  var logo = await loadImg('img/aibic-logo.png');
+  if(logo){
+    ctx.drawImage(logo, 84, 78, 64, 64);
+  }
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#F3D992';
+  ctx.font = '600 22px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillText("AİBİC İ'RÂB MOTORU", logo ? 166 : 84, 106);
+  ctx.fillStyle = 'rgba(250,247,240,0.68)';
+  ctx.font = '400 18px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillText('Sarf · Nahiv · Semantik · Belâgat', logo ? 166 : 84, 134);
+
+  // 3. Arapça metin
+  var arTxt = String(d.girdi||'').trim();
+  var arSize = arTxt.length > 48 ? 44 : arTxt.length > 26 ? 54 : 68;
+  ctx.font = '700 ' + arSize + 'px "Amiri", "Noto Naskh Arabic", serif';
+  ctx.fillStyle = '#F3D992';
+  ctx.textAlign = 'center';
+  ctx.direction = 'rtl';
+  var arLines = wrapCanvasText(ctx, arTxt, W - 180, 3);
+  var y = 246;
+  arLines.forEach(function(ln){
+    ctx.fillText(ln, W/2, y);
+    y += Math.round(arSize * 1.48);
+  });
+  ctx.direction = 'ltr';
+
+  // Dekoratif altın ayraç
+  y += 4;
+  ctx.strokeStyle = 'rgba(214,176,94,0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - 140, y); ctx.lineTo(W/2 + 140, y);
+  ctx.stroke();
+  y += 40;
+
+  // 4. Türkçe çeviri & cümle türü
+  if(d.ceviri_tr){
+    ctx.fillStyle = '#FAF7F0';
+    ctx.font = '600 28px "Source Serif 4", Georgia, serif';
+    var trLines = wrapCanvasText(ctx, '“' + d.ceviri_tr + '”', W - 180, 2);
+    trLines.forEach(function(ln){ ctx.fillText(ln, W/2, y); y += 38; });
+  }
+  if(d.cumle_turu){
+    ctx.fillStyle = 'rgba(243,217,146,0.85)';
+    ctx.font = '500 20px "Source Sans 3", system-ui, sans-serif';
+    var ctLines = wrapCanvasText(ctx, d.cumle_turu, W - 180, 2);
+    ctLines.forEach(function(ln){ ctx.fillText(ln, W/2, y + 4); y += 28; });
+  }
+
+  // 5. Çözümleme kutusu (kelime / öge satırları)
+  y = Math.max(y + 26, 450);
+  var boxX = 80, boxW = W - 160, boxBottom = H - 150;
+  var boxH = Math.max(260, boxBottom - y);
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  ctx.strokeStyle = 'rgba(214,176,94,0.24)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(boxX, y, boxW, boxH, 20);
+  ctx.fill(); ctx.stroke();
+
+  var rows = [];
+  var words = arr(d.kelimeler);
+  if(words.length === 1 && arr(words[0].parcalar).length > 1){
+    arr(words[0].parcalar).forEach(function(p){
+      rows.push({ ar: p.metin || '', tr: (p.etiket_tr || p.tur || '') + (p.irab_ar ? ' · ' + p.irab_ar : '') });
+    });
+  }else{
+    words.forEach(function(w){
+      var detail = w.nahiv_tr || arr(w.parcalar).map(function(p){ return p.etiket_tr || p.irab_ar; }).filter(Boolean).join(' + ');
+      if(w.kok && w.kok !== '—') detail = 'Kök: ' + w.kok + (detail ? ' · ' + detail : '');
+      rows.push({ ar: w.yuzey || '', tr: detail });
+    });
+  }
+  if(!rows.length && d.ozet_tr) rows.push({ ar: 'ملخّص', tr: d.ozet_tr });
+
+  var ry = y + 54;
+  var maxRows = Math.min(rows.length, 6);
+  var rowStep = Math.min(96, Math.floor((boxH - 72) / Math.max(maxRows, 1)));
+  for(var r=0; r<maxRows; r++){
+    var item = rows[r];
+    if(r > 0){
+      ctx.strokeStyle = 'rgba(214,176,94,0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(boxX + 28, ry - 36); ctx.lineTo(boxX + boxW - 28, ry - 36);
+      ctx.stroke();
+    }
+    ctx.textAlign = 'right';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = '#F3D992';
+    ctx.font = '700 32px "Amiri", "Noto Naskh Arabic", serif';
+    ctx.fillText(item.ar, boxX + boxW - 32, ry);
+
+    ctx.textAlign = 'left';
+    ctx.direction = 'ltr';
+    ctx.fillStyle = '#EAE5D8';
+    ctx.font = '400 21px "Source Sans 3", system-ui, sans-serif';
+    var trWrap = wrapCanvasText(ctx, item.tr, boxW - 270, 2);
+    trWrap.forEach(function(ln, li){
+      ctx.fillText(ln, boxX + 32, ry - (trWrap.length > 1 ? 8 : 0) + li * 26);
+    });
+    ry += rowStep;
+  }
+
+  // 6. Alt imza şeridi
+  ctx.strokeStyle = 'rgba(214,176,94,0.32)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(84, H - 108); ctx.lineTo(W - 84, H - 108);
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#F3D992';
+  ctx.font = '600 20px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillText('tumerkancimen.com/irab-motoru', 84, H - 68);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(250,247,240,0.82)';
+  ctx.font = '500 20px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillText('@aibic.tr  ·  Tümerkan Çimen', W - 84, H - 68);
+
+  var a = document.createElement('a');
+  a.download = 'aibic-irab-karti.png';
+  a.href = cv.toDataURL('image/png');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 /* ---------- Motor ---------- */
@@ -807,6 +999,12 @@ $('out').addEventListener('click', function(e){
   var m = e.target.closest('[data-mode]');
   if(m){ state.mode = m.getAttribute('data-mode'); store('irab_mode', state.mode); render(); return; }
   if(e.target.id==='ttsRes'){ speakAr(state.data && state.data.girdi); return; }
+  if(e.target.id==='dlPng'){
+    var elP = $('copied');
+    if(elP) elP.textContent = 'Kart hazırlanıyor…';
+    exportPngCard(state.data).then(function(){ if(elP) elP.textContent = 'PNG kart indirildi.'; }, function(){ if(elP) elP.textContent = 'Kart oluşturulamadı.'; });
+    return;
+  }
   if(e.target.id==='copy'){
     var txt = toMarkdown(state.data), el = $('copied');
     try{
