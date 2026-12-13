@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/source-serif-4-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://challenges.cloudflare.com https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="preload" as="image" href="img/magara.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="css/fonts.css">
 <script>(function(){try{var t=localStorage.getItem('aibic-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
@@ -204,6 +204,8 @@ td.ar,.ar-inline{font-family:var(--ar);font-size:1.22rem;direction:rtl;text-alig
 .item:first-of-type{border-top:0}
 h2{font-family:var(--serif);font-size:1.2rem;margin:0 0 6px;color:var(--accent)}
 .empty{color:var(--muted);font-size:.92rem}
+.ts-wrap{margin-top:12px;min-height:66px;display:flex;align-items:center}
+.ts-wrap[hidden]{display:none !important}
 footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:14px;line-height:1.6}
 footer a{color:var(--accent);font-weight:600;text-decoration:none}
 footer a:hover{text-decoration:underline}
@@ -270,6 +272,7 @@ footer a:hover{text-decoration:underline}
       <button class="chip" type="button" data-ex="الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ">الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ</button>
       <button class="chip" type="button" data-ex="كَأَنَّ وَجْهَكَ الْبَدْرُ">كَأَنَّ وَجْهَكَ الْبَدْرُ</button>
     </div>
+    <div id="tsWrap" class="ts-wrap"><div id="irabTurnstile"></div></div>
     <div id="histWrap" class="hist-bar" hidden></div>
     <details class="key" id="keybox">
       <summary>Analiz motoru ayarı (isteğe bağlı API anahtarı)</summary>
@@ -597,8 +600,71 @@ function applyProvider(){
 }
 
 var PROXY_URL = 'https://irab-motoru.tcimen-jo.workers.dev';
+var TURNSTILE_SITEKEY = '0x4AAAAAAGtb5RMrobofN77O';
+var TURNSTILE_ACTION = 'irab_analyze';
+var tsWidgetId = null, tsToken = '', tsWaiters = [];
 
-async function callGemini(key, prompt, tier, signal){
+function resolveTsWaiters(tok){
+  var list = tsWaiters.splice(0, tsWaiters.length);
+  list.forEach(function(fn){ try{ fn(tok); }catch(_){} });
+}
+function syncTsVisibility(){
+  var wrap = $('tsWrap'); if(!wrap) return;
+  var hasOwnKey = !!store(PROV[provider()].keyName);
+  wrap.hidden = hasOwnKey;
+}
+function renderTurnstileWidget(){
+  var host = $('irabTurnstile');
+  if(!host || !window.turnstile || tsWidgetId !== null) return;
+  var dark = document.documentElement.dataset.theme === 'dark' ||
+    (!document.documentElement.dataset.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches);
+  tsWidgetId = window.turnstile.render('#irabTurnstile', {
+    sitekey: TURNSTILE_SITEKEY,
+    action: TURNSTILE_ACTION,
+    theme: dark ? 'dark' : 'light',
+    language: 'tr',
+    callback: function(tok){ tsToken = tok || ''; resolveTsWaiters(tsToken); },
+    'expired-callback': function(){ tsToken = ''; },
+    'error-callback': function(){ tsToken = ''; resolveTsWaiters(''); }
+  });
+}
+window.onIrabTurnstileLoad = function(){
+  syncTsVisibility();
+  renderTurnstileWidget();
+};
+function resetTurnstile(){
+  tsToken = '';
+  try{ if(window.turnstile && tsWidgetId !== null) window.turnstile.reset(tsWidgetId); }catch(_){}
+}
+function waitForTurnstileToken(signal){
+  var live = '';
+  try{ if(window.turnstile && tsWidgetId !== null) live = window.turnstile.getResponse(tsWidgetId) || ''; }catch(_){}
+  if(live) return Promise.resolve(live);
+  if(tsToken) return Promise.resolve(tsToken);
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return; done = true;
+      resolve('');
+    }, 9000);
+    function finish(tok){
+      if(done) return; done = true;
+      clearTimeout(timer);
+      resolve(tok || '');
+    }
+    tsWaiters.push(finish);
+    if(signal){
+      signal.addEventListener('abort', function(){
+        if(done) return; done = true;
+        clearTimeout(timer);
+        var err = new Error('Durduruldu'); err.name = 'AbortError';
+        reject(err);
+      }, {once:true});
+    }
+  });
+}
+
+async function callGemini(key, prompt, tier, signal, turnstileToken){
   var res;
   if(key){
     var model = GEMINI_MODELS[tier] || GEMINI_MODELS['default'];
@@ -613,13 +679,15 @@ async function callGemini(key, prompt, tier, signal){
     res = await fetch(PROXY_URL, {
       method:'POST', signal:signal,
       headers:{'content-type':'application/json'},
-      body: JSON.stringify({prompt:prompt, tier:tier})
+      body: JSON.stringify({prompt:prompt, tier:tier, turnstileToken:turnstileToken || ''})
     });
   }
   var j = await res.json().catch(function(){return {}});
   if(!res.ok){
     var e = new Error((j.error && j.error.message) || ('API hatası ('+res.status+')'));
-    e.status = res.status; throw e;
+    e.status = res.status;
+    if(j.error && j.error.code) e.code = j.error.code;
+    throw e;
   }
   var c = arr(j.candidates)[0] || {};
   var text = arr(c.content && c.content.parts).map(function(p){return p.text||''}).join('');
@@ -666,7 +734,15 @@ async function analyze(){
   try{
     var t0 = Date.now(), r;
     if(viaProxy){
-      r = await callGemini(null, PROMPT+input, $('speed').value, ctl.signal);
+      setStatus('Güvenlik doğrulaması kontrol ediliyor…');
+      var tsTok = await waitForTurnstileToken(ctl.signal);
+      if(!tsTok){
+        var te = new Error('Bot doğrulaması henüz tamamlanmadı. Aşağıdaki doğrulama kutusunu onaylayıp tekrar dene.');
+        te.code = 'turnstile_failed';
+        throw te;
+      }
+      setStatus('Analiz ediliyor…');
+      r = await callGemini(null, PROMPT+input, $('speed').value, ctl.signal, tsTok);
     }else if(key){
       r = await (prov==='gemini' ? callGemini : callApi)(key, PROMPT+input, $('speed').value, ctl.signal);
     }else{
@@ -686,13 +762,17 @@ async function analyze(){
     setStatus('Hazır (' + Math.max(1, Math.round((Date.now()-t0)/1000)) + ' sn).');
   }catch(e){
     if(e && e.name==='AbortError') setStatus('Durduruldu.');
+    else if(e && e.code==='turnstile_failed') setStatus(e.message || 'Bot doğrulaması tamamlanamadı. Doğrulama kutusunu onaylayıp tekrar dene.', true);
     else if(e && e.code==='not_granted') setStatus('Motor izni verilmedi.', true);
     else if(e && (e.code==='rate_limited' || e.status===429)) setStatus('Ortak ücretsiz sınır doldu; birkaç dakika bekle veya aşağıdan kendi ücretsiz Gemini anahtarını gir.', true);
-    else if(e && viaProxy && e.status===403) setStatus('Ortak sunucu bu adresten gelen isteği kabul etmedi. Sayfa sahibine bildir ya da kendi anahtarını gir.', true);
+    else if(e && viaProxy && e.status===403) setStatus((e.message && /doğrulama/i.test(e.message)) ? e.message : 'Ortak sunucu bu adresten gelen isteği kabul etmedi. Sayfa sahibine bildir ya da kendi anahtarını gir.', true);
     else if(e && (e.status===401 || e.status===403 || (e.status===400 && /api key/i.test(e.message||'')))) setStatus('API anahtarı geçersiz. Ayardan kontrol et.', true);
     else if(e instanceof SyntaxError) setStatus('Yanıt okunamadı. Tekrar dene.', true);
     else setStatus((e && e.message) ? e.message : 'Analiz başarısız oldu.', true);
-  }finally{ busy(false); }
+  }finally{
+    if(viaProxy) resetTurnstile();
+    busy(false);
+  }
 }
 
 /* ---------- Olaylar ---------- */
@@ -712,14 +792,14 @@ $('histWrap').addEventListener('click', function(e){
   state.data = item.d; state.tab = 'irab'; render();
   setStatus('Geçmişten anında yüklendi (kota harcanmadı).');
 });
-$('provider').addEventListener('change', function(){ store('irab_provider', $('provider').value); applyProvider(); });
+$('provider').addEventListener('change', function(){ store('irab_provider', $('provider').value); applyProvider(); syncTsVisibility(); });
 $('savekey').addEventListener('click', function(){
   var v = $('apikey').value.trim();
   if(!v) return setStatus('Anahtar boş.', true);
-  store(PROV[provider()].keyName, v); $('apikey').value=''; setStatus('Anahtar bu tarayıcıya kaydedildi.');
+  store(PROV[provider()].keyName, v); $('apikey').value=''; syncTsVisibility(); setStatus('Anahtar bu tarayıcıya kaydedildi.');
 });
 $('clearkey').addEventListener('click', function(){
-  store(PROV[provider()].keyName, null); $('apikey').value=''; setStatus('Anahtar silindi.');
+  store(PROV[provider()].keyName, null); $('apikey').value=''; syncTsVisibility(); renderTurnstileWidget(); setStatus('Anahtar silindi.');
 });
 $('out').addEventListener('click', function(e){
   var t = e.target.closest('[data-tab]');
@@ -743,6 +823,7 @@ $('out').addEventListener('click', function(e){
 });
 
 applyProvider();
+syncTsVisibility();
 renderHist();
 render();
 
@@ -790,5 +871,6 @@ render();
   }catch(_){}
 })();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onIrabTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>

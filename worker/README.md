@@ -3,7 +3,8 @@
 Ziyaretçi anahtarı girmezse çözümleme bu worker üzerinden sayfa sahibinin Gemini hesabıyla çalışır.
 
 ## Gerekli ayarlar
-- **Secret:** `GEMINI_API_KEY`
+- **Secrets:** `GEMINI_API_KEY` ve `TURNSTILE_SECRET` (Cloudflare Turnstile widget gizli anahtarı — asla istemciye veya GitHub'a konmaz).
+- **Turnstile doğrulaması:** Worker her istekte `https://challenges.cloudflare.com/turnstile/v0/siteverify` üzerinden `success === true`, `action === "irab_analyze"` ve üretim alan adı (`tumerkancimen.com`, `www.tumerkancimen.com`, `tumerkancimen.github.io`) kontrolü yapar.
 - **Rate limiting bağlantısı (önerilir):** Cloudflare panelinde Workers → bu worker → Settings → Bindings → *Rate Limiting*, değişken adı `RATE_LIMITER`, örneğin 10 istek / 60 sn. `wrangler` kullanıyorsan:
 
 ```toml
