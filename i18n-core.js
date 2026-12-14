@@ -185,7 +185,7 @@
       'html[lang="hi"] body{font-family:"Kohinoor Devanagari","Noto Sans Devanagari","Devanagari Sangam MN",system-ui,sans-serif}',
       'html[lang="ru"] body{font-family:"SF Pro Text","Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif}',
       'html[lang="zh"] .hero-title,html[lang="ja"] .hero-title,html[lang="ko"] .hero-title,html[lang="hi"] .hero-title{font-family:inherit;letter-spacing:0}',
-      '@media (max-width:480px){.aibic-lp-menu{grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,calc(100vw - 16px))}.aibic-lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'
+      '@media (max-width:600px){.aibic-lp-btn{padding:5px 8px;font-size:11.5px;gap:4px}.aibic-lp-btn svg{width:13px;height:13px}.aibic-lp-menu{position:fixed!important;left:12px!important;right:12px!important;inset-inline-start:12px!important;inset-inline-end:12px!important;width:auto!important;max-height:min(68svh,420px);grid-template-columns:repeat(2,minmax(0,1fr))}.aibic-lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'
     ].join('\n');
     var st = document.createElement('style');
     st.id = 'aibic-lp-styles';
@@ -290,13 +290,20 @@
         menu.hidden = false;
         btn.setAttribute('aria-expanded', 'true');
         openMenuRef = { root: wrap, btn: btn, menu: menu };
-        // Keep menu inside viewport horizontally
+        // Keep menu inside viewport
         try {
-          var rect = menu.getBoundingClientRect();
-          if (rect.left < 8) {
-            menu.classList.add('align-start');
-          } else if (rect.right > global.innerWidth - 8) {
-            menu.classList.remove('align-start');
+          var btnRect = btn.getBoundingClientRect();
+          if (global.innerWidth <= 600) {
+            var topPx = Math.min(btnRect.bottom + 8, global.innerHeight - 240);
+            menu.style.top = Math.max(12, topPx) + 'px';
+          } else {
+            menu.style.top = '';
+            var rect = menu.getBoundingClientRect();
+            if (rect.left < 8) {
+              menu.classList.add('align-start');
+            } else if (rect.right > global.innerWidth - 8) {
+              menu.classList.remove('align-start');
+            }
           }
         } catch (_) {}
       }
