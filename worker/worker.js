@@ -43,7 +43,7 @@ const GEMINI_CHAINS = {
 };
 
 const WORKERS_AI_SYSTEM =
-  'Return ONLY compact minified single-line JSON (no indentation, no extra whitespace, no markdown fences). Keep every Turkish explanation very short (at most 1 concise sentence).';
+  'Return ONLY compact minified single-line JSON (no indentation, no extra whitespace, no markdown fences). Keep every explanation in the requested output language very short (at most 1 concise sentence).';
 
 const WORKERS_AI_MODELS = [
   {

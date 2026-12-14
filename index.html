@@ -232,23 +232,24 @@ footer a:hover{text-decoration:underline}
     <div class="in">
       <a class="brand" href="./">
         <img class="brandlogo" src="img/aibic-logo.png" alt="Aibic" width="42" height="42">
-        <span><b>Aibic İ'râb Motoru</b><small>Sarf · Nahiv · Belâgat</small></span>
+        <span><b data-i18n="brandTitle">Aibic İ'râb Motoru</b><small data-i18n="brandSub">Sarf · Nahiv · Belâgat</small></span>
       </a>
-      <nav class="eco-links" aria-label="Aibic ekosistemi">
+      <nav class="eco-links" aria-label="Aibic ekosistemi" data-i18n-aria="ecoAria">
+        <span id="langSlot"></span>
         <button type="button" id="themeBtn" class="theme-btn" aria-label="Karanlık moda geç" title="Tema değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-        <a href="https://tumerkancimen.com/yds-yokdil-arapca/">YDS ↗</a>
-        <a class="eco-extra" href="https://tumerkancimen.com/belagat/">Belâgat ↗</a>
-        <a class="eco-extra" href="https://tumerkancimen.com/harita/">Harita ↗</a>
-        <a class="eco-extra" href="https://tumerkancimen.com/lehce/">Lehçe ↗</a>
-        <a href="https://tumerkancimen.com/">Site ↗</a>
+        <a href="https://tumerkancimen.com/yds-yokdil-arapca/" data-i18n="navYds">YDS ↗</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/belagat/" data-i18n="navBelagat">Belâgat ↗</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/harita/" data-i18n="navHarita">Harita ↗</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/lehce/" data-i18n="navLehce">Lehçe ↗</a>
+        <a href="https://tumerkancimen.com/" data-i18n="navSite">Site ↗</a>
       </nav>
     </div>
   </div>
   <div class="hero">
-    <h1><span class="t1">Aibic</span> <span class="t2">İ'râb Motoru</span><span class="ar-sub" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span><small>Sarf · Nahiv · Semantik · Belâgat</small></h1>
+    <h1><span class="t1">Aibic</span> <span class="t2" data-i18n="heroTitle">İ'râb Motoru</span><span class="ar-sub" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span><small data-i18n="heroSub">Sarf · Nahiv · Semantik · Belâgat</small></h1>
     <div class="orn"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M20 1l7 7-7 7-7-7z"/><path d="M20 5l3 3-3 3-3-3z" fill="#07140f"/><path d="M8 5l3 3-3 3-3-3zM32 5l3 3-3 3-3-3z"/></svg></div>
-    <p class="sub">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.</p>
-    <p class="by">Hazırlayan: Tümerkan Çimen</p>
+    <p class="sub" data-i18n="heroLead">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.</p>
+    <p class="by" data-i18n="heroBy">Hazırlayan: Tümerkan Çimen</p>
     <img class="hs hs-pill" src="img/ay-isigi.webp" alt="" aria-hidden="true" width="736" height="1308" loading="lazy">
     <img class="hs hs-dot" src="img/palmiye.webp" alt="" aria-hidden="true" width="736" height="1307" loading="lazy">
   </div>
@@ -256,22 +257,22 @@ footer a:hover{text-decoration:underline}
 
 <main class="wrap">
 
-  <section class="card" aria-label="Giriş">
-    <label for="inp">Arapça metin (kelime veya cümle)</label>
+  <section class="card" aria-label="Giriş" data-i18n-aria="inputAria">
+    <label for="inp" data-i18n="inputLabel">Arapça metin (kelime veya cümle)</label>
     <textarea id="inp" lang="ar" dir="rtl" spellcheck="false">فَأَسْقَيْنَاكُمُوهُ</textarea>
     <div class="row">
-      <button class="primary" id="go" type="button">Analiz et</button>
-      <button id="stop" type="button" hidden>Durdur</button>
-      <button class="small" id="ttsInp" type="button" aria-label="Arapça metni sesli dinle">Dinle</button>
-      <label for="speed" class="meta" style="font-weight:400">Hız:</label>
+      <button class="primary" id="go" type="button" data-i18n="btnAnalyze">Analiz et</button>
+      <button id="stop" type="button" hidden data-i18n="btnStop">Durdur</button>
+      <button class="small" id="ttsInp" type="button" aria-label="Arapça metni sesli dinle" data-i18n="btnListen" data-i18n-aria="btnListenAria">Dinle</button>
+      <label for="speed" class="meta" style="font-weight:400" data-i18n="speedLabel">Hız:</label>
       <select id="speed">
-        <option value="quick" selected>Hızlı</option>
-        <option value="default">Dengeli</option>
-        <option value="complex">Ayrıntılı (yavaş)</option>
+        <option value="quick" selected data-i18n="speedQuick">Hızlı</option>
+        <option value="default" data-i18n="speedDefault">Dengeli</option>
+        <option value="complex" data-i18n="speedComplex">Ayrıntılı (yavaş)</option>
       </select>
     </div>
     <div class="row">
-      <span class="meta">Örnekler:</span>
+      <span class="meta" data-i18n="examplesLabel">Örnekler:</span>
       <button class="chip" type="button" data-ex="فَأَسْقَيْنَاكُمُوهُ">فَأَسْقَيْنَاكُمُوهُ</button>
       <button class="chip" type="button" data-ex="الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ">الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ</button>
       <button class="chip" type="button" data-ex="كَأَنَّ وَجْهَكَ الْبَدْرُ">كَأَنَّ وَجْهَكَ الْبَدْرُ</button>
@@ -279,31 +280,197 @@ footer a:hover{text-decoration:underline}
     <div id="tsWrap" class="ts-wrap"><div id="irabTurnstile"></div></div>
     <div id="histWrap" class="hist-bar" hidden></div>
     <details class="key" id="keybox">
-      <summary>Analiz motoru ayarı (isteğe bağlı API anahtarı)</summary>
-      <p>Anahtar girmezsen analiz, sayfa sahibinin ücretsiz Gemini hesabı üzerinden çalışır; günlük sınır herkesle ortaktır ve dolarsa hata görürsün. Sınırsız kullanmak için kendi anahtarını girebilirsin: anahtar yalnızca bu tarayıcıda (localStorage) saklanır, sayfa sahibine gönderilmez, doğrudan seçtiğin sağlayıcıya gider. Gönderdiğin metin, ücretsiz Gemini katmanında Google tarafından ürün geliştirmede kullanılabilir.</p>
+      <summary data-i18n="keySummary">Analiz motoru ayarı (isteğe bağlı API anahtarı)</summary>
+      <p data-i18n="keyNote">Anahtar girmezsen analiz, sayfa sahibinin ücretsiz Gemini hesabı üzerinden çalışır; günlük sınır herkesle ortaktır ve dolarsa hata görürsün. Sınırsız kullanmak için kendi anahtarını girebilirsin: anahtar yalnızca bu tarayıcıda (localStorage) saklanır, sayfa sahibine gönderilmez, doğrudan seçtiğin sağlayıcıya gider. Gönderdiğin metin, ücretsiz Gemini katmanında Google tarafından ürün geliştirmede kullanılabilir.</p>
       <p id="provhelp"></p>
       <div class="row" style="margin-top:0">
-        <select id="provider" aria-label="Sağlayıcı">
-          <option value="gemini">Google Gemini (ücretsiz)</option>
-          <option value="anthropic">Anthropic Claude (ücretli)</option>
+        <select id="provider" aria-label="Sağlayıcı" data-i18n-aria="providerAria">
+          <option value="gemini" data-i18n="provGemini">Google Gemini (ücretsiz)</option>
+          <option value="anthropic" data-i18n="provAnthropic">Anthropic Claude (ücretli)</option>
         </select>
-        <input type="password" id="apikey" placeholder="" autocomplete="off" aria-label="API anahtarı">
-        <button type="button" id="savekey">Kaydet</button>
-        <button type="button" id="clearkey">Sil</button>
+        <input type="password" id="apikey" placeholder="" autocomplete="off" aria-label="API anahtarı" data-i18n-aria="apiKeyAria">
+        <button type="button" id="savekey" data-i18n="btnSave">Kaydet</button>
+        <button type="button" id="clearkey" data-i18n="btnClear">Sil</button>
       </div>
     </details>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </section>
 
-  <section id="out" aria-label="Sonuç"></section>
+  <section id="out" aria-label="Sonuç" data-i18n-aria="outAria"></section>
 
   <footer>
-    Çıktı bir ön çözümlemedir; akademik ödevde kullanmadan önce klasik kaynakla karşılaştır.<br>
-    <a href="https://tumerkancimen.com/">tumerkancimen.com</a> · <a href="https://tumerkancimen.com/yds-yokdil-arapca/">Aibic YDS Arapça</a> · <a href="https://tumerkancimen.com/belagat/">Belâgat Atölyesi</a> · <a href="https://tumerkancimen.com/harita/">Harita</a> · <a href="https://tumerkancimen.com/lehce/">Lehçe Sözlüğü</a> · <a href="https://www.instagram.com/aibic.tr/" target="_blank" rel="noopener">@aibic.tr</a>
+    <span data-i18n="footNote">Çıktı bir ön çözümlemedir; akademik ödevde kullanmadan önce klasik kaynakla karşılaştır.</span><br>
+    <a href="https://tumerkancimen.com/">tumerkancimen.com</a> · <a href="https://tumerkancimen.com/yds-yokdil-arapca/" data-i18n="footYds">Aibic YDS Arapça</a> · <a href="https://tumerkancimen.com/belagat/" data-i18n="footBelagat">Belâgat Atölyesi</a> · <a href="https://tumerkancimen.com/harita/" data-i18n="footHarita">Harita</a> · <a href="https://tumerkancimen.com/lehce/" data-i18n="footLehce">Lehçe Sözlüğü</a> · <a href="https://www.instagram.com/aibic.tr/" target="_blank" rel="noopener">@aibic.tr</a>
   </footer>
 </main>
 
+<script src="i18n-core.js?v=20261226"></script>
 <script>
+/* ---------- 17 Dil Desteği ---------- */
+var I18N = window.AIBIC_I18N;
+var UI_TR = {
+  _title: "Aibic İ'râb Motoru — Arapça Sarf, Nahiv ve Belâgat Çözümleyici",
+  _desc: "Arapça kelime veya cümleyi i'râb, morfoloji, semantik ve belâgat yönünden çözümleyen ücretsiz Aibic web aracı.",
+  brandTitle: "Aibic İ'râb Motoru",
+  brandSub: "Sarf · Nahiv · Belâgat",
+  ecoAria: "Aibic ekosistemi",
+  navYds: "YDS ↗",
+  navBelagat: "Belâgat ↗",
+  navHarita: "Harita ↗",
+  navLehce: "Lehçe ↗",
+  navSite: "Site ↗",
+  heroTitle: "İ'râb Motoru",
+  heroSub: "Sarf · Nahiv · Semantik · Belâgat",
+  heroLead: "Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.",
+  heroBy: "Hazırlayan: Tümerkan Çimen",
+  inputAria: "Giriş",
+  inputLabel: "Arapça metin (kelime veya cümle)",
+  btnAnalyze: "Analiz et",
+  btnStop: "Durdur",
+  btnListen: "Dinle",
+  btnListenAria: "Arapça metni sesli dinle",
+  speedLabel: "Hız:",
+  speedQuick: "Hızlı",
+  speedDefault: "Dengeli",
+  speedComplex: "Ayrıntılı (yavaş)",
+  examplesLabel: "Örnekler:",
+  keySummary: "Analiz motoru ayarı (isteğe bağlı API anahtarı)",
+  keyNote: "Anahtar girmezsen analiz, sayfa sahibinin ücretsiz Gemini hesabı üzerinden çalışır; günlük sınır herkesle ortaktır ve dolarsa hata görürsün. Sınırsız kullanmak için kendi anahtarını girebilirsin: anahtar yalnızca bu tarayıcıda (localStorage) saklanır, sayfa sahibine gönderilmez, doğrudan seçtiğin sağlayıcıya gider. Gönderdiğin metin, ücretsiz Gemini katmanında Google tarafından ürün geliştirmede kullanılabilir.",
+  providerAria: "Sağlayıcı",
+  provGemini: "Google Gemini (ücretsiz)",
+  provAnthropic: "Anthropic Claude (ücretli)",
+  apiKeyAria: "API anahtarı",
+  btnSave: "Kaydet",
+  btnClear: "Sil",
+  outAria: "Sonuç",
+  footNote: "Çıktı bir ön çözümlemedir; akademik ödevde kullanmadan önce klasik kaynakla karşılaştır.",
+  footYds: "Aibic YDS Arapça",
+  footBelagat: "Belâgat Atölyesi",
+  footHarita: "Harita",
+  footLehce: "Lehçe Sözlüğü",
+  confSure: "Kesin",
+  confDebated: "Tartışmalı",
+  confUnsure: "Emin değilim",
+  histTitle: "Son analizler (anında açılır):",
+  histClear: "Temizle",
+  ttsUnsupported: "Bu tarayıcı sesli okumayı desteklemiyor.",
+  ttsNoArabic: "Cihazda Arapça ses paketi bulunamadı.",
+  ttsFailed: "Sesli okuma başlatılamadı.",
+  tabIrab: "İ'râb",
+  tabSarf: "Morfoloji",
+  tabAnlam: "Semantik",
+  tabBelagat: "Belâgat",
+  viewLevel: "Görünüm seviyesi:",
+  viewLevelAria: "İrab görünüm seviyesi",
+  modeBoth: "Tümü (AR + Açıklama)",
+  modeSimple: "Sade Açıklama",
+  modeClassic: "Klasik Arapça",
+  sentenceParts: "Cümle ögeleri",
+  lblSyntax: "Nahiv:",
+  lblContextMean: "Bağlam anlamı:",
+  altIrab: "Alternatif i'râb vecihleri",
+  noWordFound: "Kelime bulunamadı.",
+  lblRoot: "Kök",
+  lblPattern: "Vezin",
+  lblForm: "Bâb",
+  lblConj: "Tasrîf",
+  lblWordType: "Kelime türü",
+  lblRootMean: "Kök anlamı",
+  lblCtxMean: "Bağlamdaki anlam",
+  lblSemField: "Anlam alanı",
+  lblSyn: "Eş anlamlılar",
+  lblAnt: "Zıt anlamlılar",
+  lblRel: "İlgili kelimeler",
+  notDetected: "Bu metinde tespit edilmedi.",
+  lblMeani: "Meânî",
+  lblBeyan: "Beyân",
+  lblBedi: "Bedî'",
+  lblWarning: "Uyarı",
+  demoShown: "Örnek sonuç gösteriliyor.",
+  btnPng: "Kart indir (PNG)",
+  btnCopyMd: "Markdown kopyala",
+  btnShare: "Bağlantıyı kopyala",
+  tabsAria: "Çözümleme katmanları",
+  mdTrans: "Çeviri:",
+  mdSentType: "Cümle türü:",
+  mdSummary: "Özet:",
+  errNotJson: "Yanıt JSON değil.",
+  warnSplitMismatch: "kelimesinin parçalara bölünmesi yüzey yazılışla birebir uyuşmuyor; parçaları kontrol et.",
+  helpGemini: "Ücretsiz anahtar: aistudio.google.com/apikey adresinden kredi kartı gerekmeden alınır. Ücretsiz katmanda dakika ve günlük istek sınırı vardır; ayrıca gönderdiğin metin Google tarafından ürün geliştirmede kullanılabilir.",
+  helpAnthropic: "Anahtar console.anthropic.com adresinden alınır; kullanım ücretlidir ve Claude aboneliğinden ayrı faturalanır.",
+  errEmptyInput: "Bir Arapça metin yaz.",
+  errNeedArabic: "Arapça harflerle yazmalısın.",
+  errNeedKey: "Analiz için API anahtarı gerekli. Aşağıdaki ayardan ücretsiz Gemini anahtarını ekle.",
+  stAnalyzing: "Analiz ediliyor…",
+  stVerifying: "Güvenlik doğrulaması kontrol ediliyor…",
+  errTurnstile: "Bot doğrulaması henüz tamamlanmadı. Aşağıdaki doğrulama kutusunu onaylayıp tekrar dene.",
+  stFallbackPrep: "(yedek motor hazırlanıyor)",
+  stWriting: "Analiz yazılıyor…",
+  secUnit: "sn",
+  charsUnit: "karakter",
+  errTruncated: "Yanıt yarıda kesildi. Metni kısaltıp tekrar dene.",
+  stReadyCache: "Hazır (ortak önbellekten anında yüklendi).",
+  stReadyFallback: "Hazır (yedek motor,",
+  stReady: "Hazır (",
+  errTimeout: "Sunucu zaman aşımına uğradı. Tekrar dene.",
+  stStopped: "Durduruldu.",
+  errNoGrant: "Motor izni verilmedi.",
+  errRateLimit: "Ortak ücretsiz sınır doldu; birkaç dakika bekle veya aşağıdan kendi ücretsiz Gemini anahtarını gir.",
+  errProxy403: "Ortak sunucu bu adresten gelen isteği kabul etmedi. Sayfa sahibine bildir ya da kendi anahtarını gir.",
+  errInvalidKey: "API anahtarı geçersiz. Ayardan kontrol et.",
+  errParse: "Yanıt okunamadı. Tekrar dene.",
+  errFailed: "Analiz başarısız oldu.",
+  stHistCleared: "Geçmiş temizlendi.",
+  stHistLoaded: "Geçmişten anında yüklendi (kota harcanmadı).",
+  errEmptyKey: "Anahtar boş.",
+  stKeySaved: "Anahtar bu tarayıcıya kaydedildi.",
+  stKeyCleared: "Anahtar silindi.",
+  stPngPrep: "Kart hazırlanıyor…",
+  stPngDone: "PNG kart indirildi.",
+  stPngErr: "Kart oluşturulamadı.",
+  stMdCopied: "Markdown kopyalandı.",
+  stCopyErr: "Kopyalanamadı.",
+  stLinkCopied: "Paylaşım bağlantısı kopyalandı.",
+  stLoadedSaved: "Kayıtlı analizden yüklendi.",
+  themeDark: "Karanlık moda geç",
+  themeLight: "Açık moda geç",
+  demoOzet: "Tek kelimelik fiil cümlesi: atıf harfi + mazi fiil + fâil + iki mef'ûl + işbâ' harfi.",
+  demoCeviri: "Onu size içirdik (suladık).",
+  demoCumleTuru: "Fiil cümlesi (جملة فعلية), önceki cümleye bağlı",
+  demoWarn1: "Bu bir örnek sonuçtur. Kendi metnini yazıp 'Analiz et' düğmesine bas.",
+  demoWarn2: "Motorun çıktısı bir ön çözümlemedir; hocanın kabul ettiği kaynakla karşılaştırmadan ödevde kullanma."
+};
+var curLang = I18N ? I18N.getLang('tr') : 'tr';
+var curDict = null;
+var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261226') : function(){ return Promise.resolve(null); };
+function T(k){ return (curDict && curDict[k]) || UI_TR[k] || k; }
+function getLocalizedDemo(){
+  if(curLang === 'tr' || !curDict) return DEMO;
+  var d = JSON.parse(JSON.stringify(DEMO));
+  d.ozet_tr = T('demoOzet');
+  d.ceviri_tr = T('demoCeviri');
+  d.cumle_turu = T('demoCumleTuru');
+  d.uyarilar = [T('demoWarn1'), T('demoWarn2')];
+  return d;
+}
+function buildPrompt(input){
+  if(curLang === 'tr') return PROMPT + input;
+  var info = (I18N && I18N.MAP[curLang]) || { enName: 'English', name: 'English' };
+  var langSpec = info.enName + ' (' + info.name + ')';
+  return 'You are a meticulous classical Arabic linguistics (sarf/morphology, nahw/syntax, balagha/rhetoric) analysis engine. Analyze the Arabic text below and return ONLY valid JSON (no markdown code fence, no intro or extra text).\n' +
+    'OUTPUT LANGUAGE REQUIREMENT: Write EVERY human explanation, translation, grammatical label, sentence type, syntactic note, semantic meaning, semantic field, rhetorical title/explanation, and warning value in **' + langSpec + '** — even though the JSON property names end in `_tr` (keep the EXACT JSON keys from the schema!).\n' +
+    'Keep `irab_ar`, `etiket_ar`, `yuzey`, `metin`, `kok`, `vezin`, `tasrif`, `delil`, `es_anlamlilar`, `zit`, `ilgili` in Arabic script.\n' +
+    'RULES:\n' +
+    '1. If the input lacks diacritics (harakat), add the most likely diacritics, set harekeEklendi:true, and mention possibilities in uyarilar/vecihler.\n' +
+    '2. Each word\'s "parcalar" segments joined together MUST match "yuzey" letter-for-letter and diacritic-for-diacritic. Split prefixes, stem, and attached pronouns into separate segments.\n' +
+    '3. NEVER fabricate book titles, surah/ayah numbers, hadith sources, or poetry attributions.\n' +
+    '4. For uncertain or debated points, set guven to "tartismali" or "emin_degilim" and list alternative readings in vecihler.\n' +
+    '5. Do not force rhetorical devices: cite the exact Arabic word in delil; leave empty arrays when none apply.\n' +
+    '6. Keep every explanation in ' + langSpec + ' VERY CONCISE (at most 1 short sentence). Limit lists to at most 3 items (cumle_ogeleri max 6). Leave empty strings as "".\n' +
+    '7. Process at most 18 words; note in uyarilar if truncated.\n' +
+    '8. Keep `guven` strictly one of: "kesin", "tartismali", "emin_degilim"; keep `tur` strictly one of: "harf", "fiil", "isim", "zamir", "ek".\n\n' +
+    'OUTPUT SCHEMA (exact keys):\n' + SCHEMA + '\n\nARABIC TEXT:\n' + input;
+}
 /* ---------- Örnek sonuç ---------- */
 var DEMO = {
   demo: true,
@@ -378,8 +545,8 @@ function arr(x){return Array.isArray(x)?x:[]}
 function strip(s){return String(s||'').replace(/\s+/g,'')}
 function pill(g){
   var k = (g==='kesin'||g==='tartismali'||g==='emin_degilim')?g:'emin_degilim';
-  var t = {kesin:'Kesin',tartismali:'Tartışmalı',emin_degilim:'Emin değilim'}[k];
-  return '<span class="pill '+k+'">'+t+'</span>';
+  var t = {kesin:T('confSure'),tartismali:T('confDebated'),emin_degilim:T('confUnsure')}[k];
+  return '<span class="pill '+k+'">'+esc(t)+'</span>';
 }
 function row(k,v,ar){ if(!v||(Array.isArray(v)&&!v.length)) return ''; var val=Array.isArray(v)?v.join('، '):v; return '<tr><th>'+esc(k)+'</th><td'+(ar?' class="ar"':'')+'>'+esc(val)+'</td></tr>'; }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){ return null; } }
@@ -402,7 +569,7 @@ function renderHist(){
   var h = loadHist();
   if(!h.length){ wrap.hidden = true; wrap.innerHTML = ''; return; }
   wrap.hidden = false;
-  wrap.innerHTML = '<div class="hist-head"><span class="meta">Son analizler (anında açılır):</span><button type="button" class="small" id="histClear">Temizle</button></div>' +
+  wrap.innerHTML = '<div class="hist-head"><span class="meta">'+esc(T('histTitle'))+'</span><button type="button" class="small" id="histClear">'+esc(T('histClear'))+'</button></div>' +
     '<div class="row" style="margin-top:0">' + h.map(function(x,i){
       return '<button type="button" class="chip hist" data-hi="'+i+'" title="'+esc(x.q)+'">'+esc(x.q)+'</button>';
     }).join('') + '</div>';
@@ -411,7 +578,7 @@ function renderHist(){
 /* ---------- Sesli okuma (TTS) ---------- */
 function speakAr(text){
   var SS = window.speechSynthesis, UT = window.SpeechSynthesisUtterance;
-  if(!SS || !UT){ setStatus('Bu tarayıcı sesli okumayı desteklemiyor.', true); return; }
+  if(!SS || !UT){ setStatus(T('ttsUnsupported'), true); return; }
   try{ SS.cancel(); }catch(_){}
   var clean = String(text||'').replace(/\s+/g,' ').trim();
   if(!clean) return;
@@ -421,8 +588,8 @@ function speakAr(text){
   u.lang = v ? v.lang : 'ar-SA';
   if(v) u.voice = v;
   u.rate = 0.85;
-  u.onerror = function(e){ if(!e || (e.error!=='canceled' && e.error!=='interrupted')) setStatus('Cihazda Arapça ses paketi bulunamadı.', true); };
-  try{ SS.speak(u); }catch(_){ setStatus('Sesli okuma başlatılamadı.', true); }
+  u.onerror = function(e){ if(!e || (e.error!=='canceled' && e.error!=='interrupted')) setStatus(T('ttsNoArabic'), true); };
+  try{ SS.speak(u); }catch(_){ setStatus(T('ttsFailed'), true); }
 }
 
 /* ---------- Durum ---------- */
@@ -430,18 +597,19 @@ var state = {data: DEMO, tab: 'irab', mode: store('irab_mode') || 'both'};
 var TABS = [['irab',"İ'râb"],['sarf','Morfoloji'],['anlam','Semantik'],['belagat','Belâgat']];
 
 /* ---------- Sekmeler ---------- */
+function getTabs(){ return [['irab',T('tabIrab')],['sarf',T('tabSarf')],['anlam',T('tabAnlam')],['belagat',T('tabBelagat')]]; }
 function viewIrab(d){
   var h = '';
   h += '<div class="card" style="padding:12px 16px"><div class="row" style="margin:0;justify-content:space-between;align-items:center">' +
-    '<span class="meta">Görünüm seviyesi:</span>' +
-    '<div class="lvl-switch" role="group" aria-label="İrab görünüm seviyesi">' +
-    [['both','Tümü (AR + TR)'],['simple','Basit Türkçe'],['classic','Klasik Arapça']].map(function(m){
-      return '<button type="button" data-mode="'+m[0]+'" class="'+(state.mode===m[0]?'on':'')+'" aria-pressed="'+(state.mode===m[0])+'">'+m[1]+'</button>';
+    '<span class="meta">'+esc(T('viewLevel'))+'</span>' +
+    '<div class="lvl-switch" role="group" aria-label="'+esc(T('viewLevelAria'))+'">' +
+    [['both',T('modeBoth')],['simple',T('modeSimple')],['classic',T('modeClassic')]].map(function(m){
+      return '<button type="button" data-mode="'+m[0]+'" class="'+(state.mode===m[0]?'on':'')+'" aria-pressed="'+(state.mode===m[0])+'">'+esc(m[1])+'</button>';
     }).join('') + '</div></div></div>';
 
   var ogeler = arr(d.cumle_ogeleri);
   if(ogeler.length){
-    h += '<div class="card"><h2>Cümle ögeleri</h2><div class="rel-grid">' + ogeler.map(function(o){
+    h += '<div class="card"><h2>'+esc(T('sentenceParts'))+'</h2><div class="rel-grid">' + ogeler.map(function(o){
       return '<div class="rel-chip"><b>'+esc(o.oge)+':</b> <span class="ar-inline">'+esc(o.metin)+'</span>'+(o.aciklama?' <span class="meta">('+esc(o.aciklama)+')</span>':'')+'</div>';
     }).join('') + '</div></div>';
   }
@@ -458,8 +626,8 @@ function viewIrab(d){
       h += '<ul class="irab-list">'+parts.map(function(p){return '<li>'+esc(p.irab_ar)+'</li>'}).join('')+'</ul>';
     }
     if(state.mode !== 'classic'){
-      if(w.nahiv_tr) h += '<div class="meta"><b>Nahiv:</b> '+esc(w.nahiv_tr)+'</div>';
-      if(state.mode==='simple' && w.anlam_baglam_tr) h += '<div class="meta"><b>Bağlam anlamı:</b> '+esc(w.anlam_baglam_tr)+'</div>';
+      if(w.nahiv_tr) h += '<div class="meta"><b>'+esc(T('lblSyntax'))+'</b> '+esc(w.nahiv_tr)+'</div>';
+      if(state.mode==='simple' && w.anlam_baglam_tr) h += '<div class="meta"><b>'+esc(T('lblContextMean'))+'</b> '+esc(w.anlam_baglam_tr)+'</div>';
     }
     if(w.not_tr) h += '<div class="meta">'+esc(w.not_tr)+'</div>';
     h += '</div>';
@@ -467,33 +635,33 @@ function viewIrab(d){
 
   var vec = arr(d.vecihler);
   if(vec.length){
-    h += '<div class="card"><h2>Alternatif i\'râb vecihleri</h2>' + vec.map(function(v){
+    h += '<div class="card"><h2>'+esc(T('altIrab'))+'</h2>' + vec.map(function(v){
       return '<div class="item"><div><span class="ar-inline">'+esc(v.kelime)+'</span> '+pill(v.guven)+'</div><div>'+esc(v.vecih_tr)+'</div></div>';
     }).join('') + '</div>';
   }
-  return h || '<div class="card empty">Kelime bulunamadı.</div>';
+  return h || '<div class="card empty">'+esc(T('noWordFound'))+'</div>';
 }
 function viewSarf(d){
   return arr(d.kelimeler).map(function(w){
     return '<div class="card word"><h3><span class="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3><table>'+
-      row('Kök',w.kok,true)+row('Vezin',w.vezin,true)+row('Bâb',w.bab)+row('Tasrîf',w.tasrif,true)+row('Kelime türü',w.kelime_turu)+
+      row(T('lblRoot'),w.kok,true)+row(T('lblPattern'),w.vezin,true)+row(T('lblForm'),w.bab)+row(T('lblConj'),w.tasrif,true)+row(T('lblWordType'),w.kelime_turu)+
       '</table><table>'+arr(w.parcalar).map(function(p){
         return '<tr><th class="ar-inline">'+esc(p.metin)+'</th><td>'+esc(p.tur)+' · '+esc(p.etiket_tr)+'</td></tr>';
       }).join('')+'</table></div>';
-  }).join('') || '<div class="card empty">Kelime bulunamadı.</div>';
+  }).join('') || '<div class="card empty">'+esc(T('noWordFound'))+'</div>';
 }
 function viewAnlam(d){
   return arr(d.kelimeler).map(function(w){
     return '<div class="card word"><h3><span class="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3><table>'+
-      row('Kök anlamı',w.anlam_kok_tr)+row('Bağlamdaki anlam',w.anlam_baglam_tr)+row('Anlam alanı',w.anlam_alani)+
-      row('Eş anlamlılar',w.es_anlamlilar,true)+row('Zıt anlamlılar',w.zit,true)+row('İlgili kelimeler',w.ilgili,true)+
+      row(T('lblRootMean'),w.anlam_kok_tr)+row(T('lblCtxMean'),w.anlam_baglam_tr)+row(T('lblSemField'),w.anlam_alani)+
+      row(T('lblSyn'),w.es_anlamlilar,true)+row(T('lblAnt'),w.zit,true)+row(T('lblRel'),w.ilgili,true)+
       '</table></div>';
-  }).join('') || '<div class="card empty">Kelime bulunamadı.</div>';
+  }).join('') || '<div class="card empty">'+esc(T('noWordFound'))+'</div>';
 }
 function belagatBlock(title, items){
   items = arr(items);
   var h = '<div class="card"><h2>'+esc(title)+'</h2>';
-  if(!items.length) return h+'<div class="empty">Bu metinde tespit edilmedi.</div></div>';
+  if(!items.length) return h+'<div class="empty">'+esc(T('notDetected'))+'</div></div>';
   h += items.map(function(x){
     return '<div class="item"><div><b>'+esc(x.baslik)+'</b> '+pill(x.guven)+'</div>'+
       (x.delil?'<div class="ar-inline">'+esc(x.delil)+'</div>':'')+
@@ -504,20 +672,20 @@ function belagatBlock(title, items){
 function viewBelagat(d){
   var b = d.belagat || {};
   return (b.ozet_tr?'<div class="card">'+esc(b.ozet_tr)+'</div>':'')+
-    belagatBlock("Meânî",b.meani)+belagatBlock('Beyân',b.beyan)+belagatBlock("Bedî'",b.bedi);
+    belagatBlock(T('lblMeani'),b.meani)+belagatBlock(T('lblBeyan'),b.beyan)+belagatBlock(T('lblBedi'),b.bedi);
 }
 
 function render(){
   var d = state.data, h = '';
-  if(arr(d.uyarilar).length) h += '<div class="warn"><b>Uyarı</b><ul>'+d.uyarilar.map(function(u){return '<li>'+esc(u)+'</li>'}).join('')+'</ul></div>';
+  if(arr(d.uyarilar).length) h += '<div class="warn"><b>'+esc(T('lblWarning'))+'</b><ul>'+d.uyarilar.map(function(u){return '<li>'+esc(u)+'</li>'}).join('')+'</ul></div>';
   h += '<div class="card sumline"><div class="ar" lang="ar" dir="rtl">'+esc(d.girdi)+'</div>'+
        (d.ceviri_tr?'<div><b>'+esc(d.ceviri_tr)+'</b></div>':'')+
        (d.cumle_turu?'<div class="meta">'+esc(d.cumle_turu)+'</div>':'')+
        (d.ozet_tr?'<div class="meta">'+esc(d.ozet_tr)+'</div>':'')+
-       (d.demo?'<div class="meta">Örnek sonuç gösteriliyor.</div>':'')+
-       '<div class="row"><button type="button" class="small" id="ttsRes">Dinle</button><button type="button" class="small" id="dlPng">Kart indir (PNG)</button><button type="button" class="small" id="copy">Markdown kopyala</button><button type="button" class="small" id="share">Bağlantıyı kopyala</button><span class="meta" id="copied"></span></div></div>';
-  h += '<div class="tabs" role="tablist" aria-label="Çözümleme katmanları">'+TABS.map(function(t){
-    return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+t[1]+'</button>';
+       (d.demo?'<div class="meta">'+esc(T('demoShown'))+'</div>':'')+
+       '<div class="row"><button type="button" class="small" id="ttsRes">'+esc(T('btnListen'))+'</button><button type="button" class="small" id="dlPng">'+esc(T('btnPng'))+'</button><button type="button" class="small" id="copy">'+esc(T('btnCopyMd'))+'</button><button type="button" class="small" id="share">'+esc(T('btnShare'))+'</button><span class="meta" id="copied"></span></div></div>';
+  h += '<div class="tabs" role="tablist" aria-label="'+esc(T('tabsAria'))+'">'+getTabs().map(function(t){
+    return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+esc(t[1])+'</button>';
   }).join('')+'</div>';
   var body = {irab:viewIrab,sarf:viewSarf,anlam:viewAnlam,belagat:viewBelagat}[state.tab](d);
   h += '<div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">'+body+'</div>';
@@ -690,7 +858,7 @@ async function exportPngCard(d){
   }else{
     words.forEach(function(w){
       var detail = w.nahiv_tr || arr(w.parcalar).map(function(p){ return p.etiket_tr || p.irab_ar; }).filter(Boolean).join(' + ');
-      if(w.kok && w.kok !== '—') detail = 'Kök: ' + w.kok + (detail ? ' · ' + detail : '');
+      if(w.kok && w.kok !== '—') detail = T('lblRoot') + ': ' + w.kok + (detail ? ' · ' + detail : '');
       rows.push({ ar: w.yuzey || '', tr: detail });
     });
   }
@@ -792,7 +960,7 @@ function applyProvider(){
   var p = provider();
   $('provider').value = p;
   $('apikey').placeholder = PROV[p].ph;
-  $('provhelp').textContent = PROV[p].help;
+  $('provhelp').textContent = p === 'gemini' ? T('helpGemini') : T('helpAnthropic');
 }
 
 var PROXY_URL = 'https://irab-motoru.tcimen-jo.workers.dev';
@@ -917,68 +1085,69 @@ async function callApi(key, prompt, tier, signal){
 
 async function analyze(){
   var input = $('inp').value.trim();
-  if(!input) return setStatus('Bir Arapça metin yaz.', true);
-  if(!/[\u0600-\u06FF]/.test(input)) return setStatus('Arapça harflerle yazmalısın.', true);
+  if(!input) return setStatus(T('errEmptyInput'), true);
+  if(!/[\u0600-\u06FF]/.test(input)) return setStatus(T('errNeedArabic'), true);
   var prov = provider();
   var key = store(PROV[prov].keyName);
   var sample = key ? null : await samplePromise;
   var viaProxy = !key && !sample && !!PROXY_URL;
   if(!key && !sample && !viaProxy){
     $('keybox').open = true;
-    return setStatus('Analiz için API anahtarı gerekli. Aşağıdaki ayardan ücretsiz Gemini anahtarını ekle.', true);
+    return setStatus(T('errNeedKey'), true);
   }
   ctl = new AbortController(); busy(true);
-  setStatus('Analiz ediliyor…');
+  setStatus(T('stAnalyzing'));
   var tickTimer = null, timeoutTimer = null, timedOut = false;
+  var fullPrompt = buildPrompt(input);
   try{
     var t0 = Date.now(), r;
     if(viaProxy){
-      setStatus('Güvenlik doğrulaması kontrol ediliyor…');
+      setStatus(T('stVerifying'));
       var tsTok = await waitForTurnstileToken(ctl.signal);
       if(!tsTok){
-        var te = new Error('Bot doğrulaması henüz tamamlanmadı. Aşağıdaki doğrulama kutusunu onaylayıp tekrar dene.');
+        var te = new Error(T('errTurnstile'));
         te.code = 'turnstile_failed';
         throw te;
       }
       t0 = Date.now();
-      setStatus('Analiz ediliyor…');
+      setStatus(T('stAnalyzing'));
       tickTimer = setInterval(function(){
         var s = Math.round((Date.now()-t0)/1000);
-        if(s >= 1) setStatus('Analiz ediliyor… ' + s + ' sn' + (s >= 9 ? ' (yedek motor hazırlanıyor)' : ''));
+        if(s >= 1) setStatus(T('stAnalyzing') + ' ' + s + ' ' + T('secUnit') + (s >= 9 ? ' ' + T('stFallbackPrep') : ''));
       }, 1000);
       timeoutTimer = setTimeout(function(){ timedOut = true; if(ctl) ctl.abort(); }, 45000);
-      r = await callGemini(null, PROMPT+input, $('speed').value, ctl.signal, tsTok);
+      r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok);
     }else if(key){
       tickTimer = setInterval(function(){
         var s = Math.round((Date.now()-t0)/1000);
-        if(s >= 1) setStatus('Analiz ediliyor… ' + s + ' sn');
+        if(s >= 1) setStatus(T('stAnalyzing') + ' ' + s + ' ' + T('secUnit'));
       }, 1000);
-      r = await (prov==='gemini' ? callGemini : callApi)(key, PROMPT+input, $('speed').value, ctl.signal);
+      r = await (prov==='gemini' ? callGemini : callApi)(key, fullPrompt, $('speed').value, ctl.signal);
     }else{
-      r = await sample(PROMPT+input, {
+      r = await sample(fullPrompt, {
         modelTier: $('speed').value, signal: ctl.signal, cache:false,
         onText: function(o){
           var n = (o && o.text) ? o.text.length : 0;
-          if(n) setStatus('Analiz yazılıyor… '+n+' karakter, '+Math.round((Date.now()-t0)/1000)+' sn');
+          if(n) setStatus(T('stWriting') + ' ' + n + ' ' + T('charsUnit') + ', ' + Math.round((Date.now()-t0)/1000) + ' ' + T('secUnit'));
         }
       });
     }
-    if(r.truncated) throw new Error('Yanıt yarıda kesildi. Metni kısaltıp tekrar dene.');
+    if(r.truncated) throw new Error(T('errTruncated'));
     state.data = normalize(parseJson(r.text), input);
     state.tab = 'irab';
     saveHistItem(input, state.data);
     render();
     var sec = Math.max(1, Math.round((Date.now()-t0)/1000));
-    setStatus(r.cacheHit ? 'Hazır (ortak önbellekten anında yüklendi).' : (r.viaFallback ? 'Hazır (yedek motor, ' + sec + ' sn).' : 'Hazır (' + sec + ' sn).'));
+    setStatus(r.cacheHit ? T('stReadyCache') : (r.viaFallback ? T('stReadyFallback') + ' ' + sec + ' ' + T('secUnit') + ').' : T('stReady') + sec + ' ' + T('secUnit') + ').'));
   }catch(e){
-    if(e && e.name==='AbortError') setStatus(timedOut ? 'Sunucu zaman aşımına uğradı. Tekrar dene.' : 'Durduruldu.', timedOut);
-    else if(e && e.code==='turnstile_failed') setStatus(e.message || 'Bot doğrulaması tamamlanamadı. Doğrulama kutusunu onaylayıp tekrar dene.', true);
-    else if(e && e.code==='not_granted') setStatus('Motor izni verilmedi.', true);
-    else if(e && (e.code==='rate_limited' || e.status===429)) setStatus('Ortak ücretsiz sınır doldu; birkaç dakika bekle veya aşağıdan kendi ücretsiz Gemini anahtarını gir.', true);
-    else if(e && viaProxy && e.status===403) setStatus((e.message && /doğrulama/i.test(e.message)) ? e.message : 'Ortak sunucu bu adresten gelen isteği kabul etmedi. Sayfa sahibine bildir ya da kendi anahtarını gir.', true);
-    else if(e && (e.status===401 || e.status===403 || (e.status===400 && /api key/i.test(e.message||'')))) setStatus('API anahtarı geçersiz. Ayardan kontrol et.', true);
-    else if(e instanceof SyntaxError) setStatus('Yanıt okunamadı. Tekrar dene.', true);
-    else setStatus((e && e.message) ? e.message : 'Analiz başarısız oldu.', true);
+    if(e && e.name==='AbortError') setStatus(timedOut ? T('errTimeout') : T('stStopped'), timedOut);
+    else if(e && e.code==='turnstile_failed') setStatus(e.message || T('errTurnstile'), true);
+    else if(e && e.code==='not_granted') setStatus(T('errNoGrant'), true);
+    else if(e && (e.code==='rate_limited' || e.status===429)) setStatus(T('errRateLimit'), true);
+    else if(e && viaProxy && e.status===403) setStatus((e.message && /doğrulama/i.test(e.message)) ? e.message : T('errProxy403'), true);
+    else if(e && (e.status===401 || e.status===403 || (e.status===400 && /api key/i.test(e.message||'')))) setStatus(T('errInvalidKey'), true);
+    else if(e instanceof SyntaxError) setStatus(T('errParse'), true);
+    else setStatus((e && e.message) ? e.message : T('errFailed'), true);
   }finally{
     if(tickTimer) clearInterval(tickTimer);
     if(timeoutTimer) clearTimeout(timeoutTimer);
@@ -995,23 +1164,23 @@ document.querySelectorAll('[data-ex]').forEach(function(b){
   b.addEventListener('click', function(){ $('inp').value = b.getAttribute('data-ex'); $('inp').focus(); });
 });
 $('histWrap').addEventListener('click', function(e){
-  if(e.target.id === 'histClear'){ store(HIST_KEY, null); renderHist(); setStatus('Geçmiş temizlendi.'); return; }
+  if(e.target.id === 'histClear'){ store(HIST_KEY, null); renderHist(); setStatus(T('stHistCleared')); return; }
   var b = e.target.closest('[data-hi]');
   if(!b) return;
   var item = loadHist()[+b.getAttribute('data-hi')];
   if(!item) return;
   $('inp').value = item.q;
   state.data = item.d; state.tab = 'irab'; render();
-  setStatus('Geçmişten anında yüklendi (kota harcanmadı).');
+  setStatus(T('stHistLoaded'));
 });
 $('provider').addEventListener('change', function(){ store('irab_provider', $('provider').value); applyProvider(); syncTsVisibility(); });
 $('savekey').addEventListener('click', function(){
   var v = $('apikey').value.trim();
-  if(!v) return setStatus('Anahtar boş.', true);
-  store(PROV[provider()].keyName, v); $('apikey').value=''; syncTsVisibility(); setStatus('Anahtar bu tarayıcıya kaydedildi.');
+  if(!v) return setStatus(T('errEmptyKey'), true);
+  store(PROV[provider()].keyName, v); $('apikey').value=''; syncTsVisibility(); setStatus(T('stKeySaved'));
 });
 $('clearkey').addEventListener('click', function(){
-  store(PROV[provider()].keyName, null); $('apikey').value=''; syncTsVisibility(); renderTurnstileWidget(); setStatus('Anahtar silindi.');
+  store(PROV[provider()].keyName, null); $('apikey').value=''; syncTsVisibility(); renderTurnstileWidget(); setStatus(T('stKeyCleared'));
 });
 $('out').addEventListener('click', function(e){
   var t = e.target.closest('[data-tab]');
@@ -1021,29 +1190,47 @@ $('out').addEventListener('click', function(e){
   if(e.target.id==='ttsRes'){ speakAr(state.data && state.data.girdi); return; }
   if(e.target.id==='dlPng'){
     var elP = $('copied');
-    if(elP) elP.textContent = 'Kart hazırlanıyor…';
-    exportPngCard(state.data).then(function(){ if(elP) elP.textContent = 'PNG kart indirildi.'; }, function(){ if(elP) elP.textContent = 'Kart oluşturulamadı.'; });
+    if(elP) elP.textContent = T('stPngPrep');
+    exportPngCard(state.data).then(function(){ if(elP) elP.textContent = T('stPngDone'); }, function(){ if(elP) elP.textContent = T('stPngErr'); });
     return;
   }
   if(e.target.id==='copy'){
     var txt = toMarkdown(state.data), el = $('copied');
     try{
-      navigator.clipboard.writeText(txt).then(function(){ el.textContent='Markdown kopyalandı.'; }, function(){ el.textContent='Kopyalanamadı.'; });
-    }catch(_){ el.textContent='Kopyalanamadı.'; }
+      navigator.clipboard.writeText(txt).then(function(){ el.textContent=T('stMdCopied'); }, function(){ el.textContent=T('stCopyErr'); });
+    }catch(_){ el.textContent=T('stCopyErr'); }
   }
   if(e.target.id==='share'){
     var u = location.origin + location.pathname + '?q=' + encodeURIComponent((state.data && state.data.girdi) || $('inp').value.trim());
     var el2 = $('copied');
     try{
-      navigator.clipboard.writeText(u).then(function(){ el2.textContent='Paylaşım bağlantısı kopyalandı.'; }, function(){ el2.textContent='Kopyalanamadı.'; });
-    }catch(_){ el2.textContent='Kopyalanamadı.'; }
+      navigator.clipboard.writeText(u).then(function(){ el2.textContent=T('stLinkCopied'); }, function(){ el2.textContent=T('stCopyErr'); });
+    }catch(_){ el2.textContent=T('stCopyErr'); }
   }
 });
+
+async function applyIrabLanguage(newLang){
+  curLang = newLang;
+  curDict = (curLang === 'tr') ? null : await loadIrabDict(curLang);
+  if(I18N){
+    I18N.applyHtmlAttrs(curLang);
+    I18N.applyDom(curDict);
+  }
+  if(state.data && state.data.demo) state.data = getLocalizedDemo();
+  applyProvider();
+  renderHist();
+  render();
+}
+if(I18N){
+  I18N.mountPicker($('langSlot'));
+  I18N.onChange(applyIrabLanguage);
+}
 
 applyProvider();
 syncTsVisibility();
 renderHist();
 render();
+if(curLang !== 'tr') applyIrabLanguage(curLang);
 
 /* Ortak Aibic karanlık/açık tema anahtarı (YDS Kütüphanesi ile eşzamanlı) */
 (function(){
