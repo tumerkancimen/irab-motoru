@@ -577,21 +577,42 @@ function renderHist(){
     }).join('') + '</div>';
 }
 
-/* ---------- Sesli okuma (TTS) ---------- */
+/* ---------- Sesli okuma (TTS — Hamed Neural MP3 + Doğal Ses Öncelikli) ---------- */
+var _irabAudio = null;
+(function(){ var s = document.createElement('script'); s.src = 'audio/map.js?v=20261229'; document.head.appendChild(s); })();
 function speakAr(text){
+  if(_irabAudio){ try{ _irabAudio.pause(); _irabAudio.currentTime = 0; }catch(_){} _irabAudio = null; }
+  var clean = String(text||'').replace(/\([^)]*\)/g,' ').replace(/ـ+/g,'').replace(/\s+/g,' ').trim();
+  if(!clean) return;
+  var mp = window.IRAB_AUDIO_MAP;
+  if(mp && mp[clean]){
+    try{
+      var a = new Audio('audio/' + mp[clean]);
+      _irabAudio = a;
+      a.play().catch(function(){ _irabSpeakWeb(clean); });
+      return;
+    }catch(_){}
+  }
+  _irabSpeakWeb(clean);
+}
+function _irabSpeakWeb(clean){
   var SS = window.speechSynthesis, UT = window.SpeechSynthesisUtterance;
   if(!SS || !UT){ setStatus(T('ttsUnsupported'), true); return; }
   try{ SS.cancel(); }catch(_){}
-  var clean = String(text||'').replace(/\s+/g,' ').trim();
-  if(!clean) return;
-  var voices = []; try{ voices = SS.getVoices() || []; }catch(_){}
-  var v = voices.find(function(x){ return /^ar[-_]SA$/i.test(x.lang); }) || voices.find(function(x){ return /^ar([-_]|$)/i.test(x.lang); });
-  var u = new UT(clean);
-  u.lang = v ? v.lang : 'ar-SA';
-  if(v) u.voice = v;
-  u.rate = 0.85;
-  u.onerror = function(e){ if(!e || (e.error!=='canceled' && e.error!=='interrupted')) setStatus(T('ttsNoArabic'), true); };
-  try{ SS.speak(u); }catch(_){ setStatus(T('ttsFailed'), true); }
+  setTimeout(function(){
+    var voices = []; try{ voices = SS.getVoices() || []; }catch(_){}
+    var ar = voices.filter(function(x){ return /^ar([-_]|$)/i.test(x.lang||''); }).sort(function(a,b){
+      var sc = function(v){ var n=(v.name||'').toLowerCase(), s=0; if(/hamed/i.test(n))s+=200; if(/natural|neural|online|premium|enhanced|google/i.test(n))s+=100; if(/ar[-_]sa/i.test(v.lang))s+=30; return s; };
+      return sc(b) - sc(a);
+    });
+    var v = ar[0] || null;
+    var u = new UT(clean);
+    u.lang = v ? v.lang : 'ar-SA';
+    if(v) u.voice = v;
+    u.rate = 0.85;
+    u.onerror = function(e){ if(!e || (e.error!=='canceled' && e.error!=='interrupted')) setStatus(T('ttsNoArabic'), true); };
+    try{ if(SS.paused) SS.resume(); SS.speak(u); }catch(_){ setStatus(T('ttsFailed'), true); }
+  }, 60);
 }
 
 /* ---------- Durum ---------- */
