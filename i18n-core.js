@@ -11,6 +11,7 @@
     { code: 'tr', short: 'TR', name: 'Türkçe',     enName: 'Turkish',    dir: 'ltr' },
     { code: 'en', short: 'EN', name: 'English',    enName: 'English',    dir: 'ltr' },
     { code: 'ar', short: 'ع',  name: 'العربية',    enName: 'Arabic',     dir: 'rtl' },
+    { code: 'fa', short: 'فا', name: 'فارسی',      enName: 'Persian',    dir: 'rtl' },
     { code: 'de', short: 'DE', name: 'Deutsch',    enName: 'German',     dir: 'ltr' },
     { code: 'it', short: 'IT', name: 'Italiano',   enName: 'Italian',    dir: 'ltr' },
     { code: 'fr', short: 'FR', name: 'Français',   enName: 'French',     dir: 'ltr' },
