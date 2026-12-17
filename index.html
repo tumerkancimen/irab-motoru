@@ -12,7 +12,6 @@
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://challenges.cloudflare.com https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
-<link rel="preload" as="image" href="img/magara.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="css/fonts.css">
 <script>(function(){try{var t=localStorage.getItem('aibic-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <style>
@@ -51,73 +50,44 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html,body{margin:0;overflow-x:clip;max-width:100%}
+html,body{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+img,svg,video,canvas{max-width:100%}
+h1,h2,h3,p,td,th,li{overflow-wrap:break-word;word-wrap:break-word}
+.lucide{display:inline-block;vertical-align:-0.18em;flex-shrink:0}
 a{color:var(--accent)}
 
-/* Üst marka şeridi (Aibic YDS Arapça ile birebir) */
-.brandbar{background:var(--bar-bg);color:var(--bar-ink);border-bottom:2px solid rgba(216,177,95,.28)}
-.brandbar .in{max-width:940px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}
-.brandlogo{width:42px;height:42px;flex:none;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(216,177,95,.45)}
-.brand b{display:block;font:700 1.05rem/1.15 var(--serif);letter-spacing:.01em;color:var(--bar-ink)}
-.brand small{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,239,228,.82);margin-top:2px}
-.eco-links{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
+/* Üst marka şeridi */
+.brandbar{background:var(--bar-bg);color:var(--bar-ink);border-bottom:1px solid rgba(255,255,255,.10)}
+.brandbar .in{max-width:940px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0;flex-shrink:1}
+.brandlogo{width:36px;height:36px;flex:none;border-radius:7px;display:block}
+.brand span{min-width:0}
+.brand b{display:block;font:700 1rem/1.2 var(--serif);color:var(--bar-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand small{display:block;font-size:.74rem;letter-spacing:.06em;color:rgba(243,239,228,.72);margin-top:1px;white-space:nowrap}
+.eco-links{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .eco-links a{
-  display:inline-flex;align-items:center;min-height:34px;padding:4px 11px;border-radius:999px;
-  border:1px solid rgba(216,177,95,.42);background:rgba(216,177,95,.12);
-  color:#f3d992;font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap;
+  display:inline-flex;align-items:center;min-height:34px;padding:4px 10px;border-radius:7px;
+  border:1px solid rgba(243,239,228,.18);background:rgba(255,255,255,.04);
+  color:rgba(243,239,228,.88);font-size:.8rem;font-weight:500;text-decoration:none;white-space:nowrap;
 }
-.eco-links a:hover{background:rgba(216,177,95,.24);border-color:#f3d992;color:#fff}
-@media (max-width:680px){.eco-links a.eco-extra{display:none}}
-.eco-links .theme-btn{
-  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;
-  border-radius:999px;border:1px solid rgba(216,177,95,.48);background:rgba(216,177,95,.14);color:#f3d992;cursor:pointer;
+.eco-links a:hover{background:rgba(255,255,255,.12);border-color:rgba(243,239,228,.36);color:#fff}
+.eco-links .theme-btn,.aibic-menu-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 10px;
+  border-radius:7px;border:1px solid rgba(243,239,228,.22);background:rgba(255,255,255,.06);color:var(--bar-ink);cursor:pointer;font:600 .82rem var(--ui);
 }
-.eco-links .theme-btn:hover{background:rgba(216,177,95,.26);border-color:#f3d992;color:#fff}
+.eco-links .theme-btn{width:36px;padding:0}
+.eco-links .theme-btn:hover,.aibic-menu-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(243,239,228,.40)}
 .eco-links .theme-btn svg{width:17px;height:17px;fill:currentColor}
+.aibic-menu-btn{display:none}
 
-/* Hero başlık (Aibic YDS Arapça ile birebir) */
-.hero{
-  position:relative;max-width:none;margin:0;padding:40px 16px 32px;
-  text-align:center;overflow:hidden;color:var(--hero-ink);
-  background:
-    linear-gradient(180deg,rgba(7,20,15,.92),rgba(7,20,15,.58) 42%,rgba(7,20,15,.92)),
-    linear-gradient(rgba(10,70,45,.55),rgba(10,70,45,.55)),
-    url(img/magara.webp) center 58%/cover no-repeat,
-    #07140f;
-  background-blend-mode:normal,color,normal,normal;
-}
-.hero>h1,.hero>.orn,.hero>.sub,.hero>.by{max-width:920px;margin-left:auto;margin-right:auto}
-.hero h1{
-  font-family:var(--serif);font-weight:700;color:var(--hero-ink);
-  letter-spacing:-.01em;line-height:1.12;font-size:clamp(2.1rem,6.5vw,3.5rem);
-  margin:0 auto;text-shadow:0 2px 24px rgba(0,0,0,.45);
-}
-.hero h1 .t2{font-style:normal;font-weight:700;color:var(--hero-gold)}
-.hero h1 small{
-  display:block;margin-top:.6em;font:600 clamp(.85rem,2vw,.98rem)/1.45 var(--ui);
-  letter-spacing:.18em;text-transform:uppercase;color:var(--hero-muted);
-}
-.hero h1 .ar-sub{
-  display:block;margin-top:.22em;font-family:var(--ar);font-weight:400;
-  font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.5;letter-spacing:0;
-  text-transform:none;color:var(--hero-gold);
-}
-.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 6px;max-width:340px;color:var(--hero-gold)}
-.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--hero-gold))}
-.orn::after{background:linear-gradient(90deg,var(--hero-gold),transparent)}
-.orn svg{width:40px;height:16px;fill:currentColor;flex:none}
-.orn svg path[fill]{fill:#07140f}
-.hero .sub{max-width:580px;margin:8px auto 0;color:var(--hero-muted);font-size:.98rem}
-.hero .by{margin:6px auto 0;font-size:.875rem;color:rgba(243,239,228,.8);letter-spacing:.02em}
-.hs{display:none;position:absolute;object-fit:cover;border:5px solid rgba(216,177,95,.45);box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
-@media (min-width:1320px){
-  .hs{display:block}
-  .hs-pill{width:144px;height:260px;border-radius:999px;right:max(24px,calc(50% - 760px));top:24px;object-position:50% 40%}
-  .hs-dot{width:124px;height:124px;border-radius:50%;left:max(24px,calc(50% - 760px));bottom:24px;object-position:50% 62%}
-}
+/* Kompakt Araç Başlığı */
+.tool-head{max-width:940px;margin:0 auto;padding:18px 14px 6px;display:flex;flex-direction:column;gap:4px}
+.tool-head h1{margin:0;font-family:var(--serif);font-weight:700;font-style:normal;font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.25;color:var(--ink)}
+.tool-head h1 .t2{font-style:normal;color:inherit;font-weight:inherit}
+.tool-head p{margin:0;font-size:.94rem;color:var(--muted);max-width:72ch;line-height:1.55}
+.hs,.hs-pill,.hs-dot,.orn{display:none !important}
 
 .wrap{max-width:940px;margin:0 auto;padding:20px 14px 72px;display:flex;flex-direction:column;gap:14px}
 
@@ -138,16 +108,17 @@ textarea:focus,button:focus-visible,input:focus-visible,select:focus-visible,sum
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:44px;font:600 .92rem var(--ui);border-radius:999px;
+  min-height:42px;font:600 .92rem var(--ui);border-radius:7px;
   border:1px solid var(--line);background:var(--paper);color:var(--ink);
-  padding:8px 16px;cursor:pointer;
+  padding:8px 14px;cursor:pointer;
 }
 button:hover{border-color:var(--accent);background:var(--accent-soft)}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 button.primary:hover{opacity:.92;background:var(--accent)}
-button.small{min-height:38px;padding:6px 13px;font-size:.86rem}
+button.is-playing{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.small{min-height:36px;padding:6px 12px;font-size:.86rem}
 button:disabled{opacity:.55;cursor:default}
-.chip{font-family:var(--ar);font-size:1.18rem;padding:4px 14px;direction:rtl;border-radius:999px;font-weight:400;min-height:40px}
+.chip{font-family:var(--ar);font-size:1.15rem;padding:4px 12px;direction:rtl;border-radius:7px;font-weight:400;min-height:38px}
 .chip.hist{font-size:1.05rem;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 .status{font-size:.92rem;color:var(--muted);min-height:22px;margin-top:8px}
 .status.err{color:var(--bad)}
@@ -165,7 +136,7 @@ details.key input{flex:1 1 240px;min-width:0}
   display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;
   background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);
 }
-.tabs button{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font-size:.93rem}
+.tabs button{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:7px;padding:8px 14px;font-size:.92rem}
 .tabs button:hover{background:var(--accent-soft);color:var(--ink)}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 
@@ -197,7 +168,7 @@ td.ar,.ar-inline{font-family:var(--ar);font-size:1.22rem;direction:rtl;text-alig
 .irab-list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
 .irab-list li{font-family:var(--ar);font-size:1.28rem;direction:rtl;text-align:right;line-height:1.95;padding:7px 10px;border-bottom:1px solid var(--line)}
 .irab-list li:last-child{border-bottom:0}
-.pill{display:inline-block;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill{display:inline-block;font-size:.8rem;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap}
 .pill.kesin{background:var(--ok-soft);color:var(--ok)}
 .pill.tartismali{background:var(--gold-soft);color:var(--gold)}
 .pill.emin_degilim{background:var(--bad-soft);color:var(--bad)}
@@ -210,19 +181,46 @@ h2{font-family:var(--serif);font-size:1.2rem;margin:0 0 6px;color:var(--accent)}
 footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:14px;line-height:1.6}
 footer a{color:var(--accent);font-weight:600;text-decoration:none}
 footer a:hover{text-decoration:underline}
-@media (max-width:640px){
-  .brandbar .in{padding:8px 12px;gap:8px;flex-wrap:wrap}
-  .brand{flex:1 1 auto}
+/* Ortak Alt Panel, Alt Gezinme Çubuğu ve Toast */
+.aibic-bnav{display:none}
+.aibic-sheet{position:fixed;inset:0;z-index:60;visibility:hidden}
+.aibic-sheet:not([hidden]){visibility:visible}
+.aibic-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.48);opacity:0;transition:opacity .18s ease}
+.aibic-sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:16px 16px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .2s ease}
+.aibic-sheet.is-on .aibic-sheet-bg{opacity:1}
+.aibic-sheet.is-on .aibic-sheet-panel{transform:none}
+.aibic-sheet-grip{width:40px;height:4px;border-radius:4px;background:var(--line);margin:2px auto 12px}
+.aibic-sheet-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.aibic-sheet-head strong{font-family:var(--serif);font-size:1.05rem;color:var(--ink)}
+.aibic-sheet-x{width:34px;height:34px;min-height:34px;padding:0;border-radius:7px}
+.aibic-menu-list{display:flex;flex-direction:column}
+.aibic-menu-list a{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--ink);font:600 .96rem var(--ui);text-decoration:none}
+.aibic-menu-list a:last-child{border-bottom:0}
+.aibic-menu-list a.is-cur{color:var(--accent)}
+.aibic-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:80;padding:10px 16px;border-radius:7px;background:var(--bar-bg);color:var(--bar-ink);font:600 .88rem var(--ui);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 32px);text-align:center}
+.aibic-toast.is-err{background:var(--bad);color:#fff}
+.aibic-toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:768px){
+  .brandbar .in{padding:8px 12px;gap:8px;flex-wrap:nowrap}
+  .brand{flex:1 1 auto;min-width:0}
   .brand small{display:none}
-  .brand b{font-size:.96rem}
-  .brandlogo{width:34px;height:34px}
-  .eco-links{margin-inline-start:0;gap:6px}
-  .eco-links a{padding:4px 10px;font-size:.78rem;min-height:34px}
-  .hero{padding:24px 14px 20px}
-  .hero h1{font-size:clamp(1.8rem,7vw,2.3rem)}
-  .hero .orn{margin:10px auto 6px}
-  .hero .sub{font-size:.92rem}
+  .brand b{font-size:.94rem}
+  .brandlogo{width:32px;height:32px}
+  .eco-links{flex-wrap:nowrap;gap:6px;flex-shrink:0}
+  .eco-links > a{display:none}
+  .aibic-menu-btn{display:inline-flex}
+  .tool-head{padding:12px 12px 4px}
+  .tool-head h1{font-size:1.28rem}
+  .tool-head p{font-size:.88rem}
+  .wrap{padding:10px 12px 88px}
+  .tabs{display:none}
   th{width:38%}
+  .aibic-toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  body.has-bnav{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .aibic-bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--line);padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.10)}
+  .aibic-bnav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:4px 2px;border:0;background:none;color:var(--muted);font:600 .72rem/1.15 var(--ui);cursor:pointer;border-radius:7px}
+  .aibic-bnav button.on{color:var(--accent);background:none}
 }
 </style>
 </head>
@@ -237,21 +235,17 @@ footer a:hover{text-decoration:underline}
       <nav class="eco-links" aria-label="Aibic ekosistemi" data-i18n-aria="ecoAria">
         <span id="langSlot"></span>
         <button type="button" id="themeBtn" class="theme-btn" aria-label="Karanlık moda geç" title="Tema değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-        <a href="https://tumerkancimen.com/yds-yokdil-arapca/" data-i18n="navYds">YDS ↗</a>
-        <a class="eco-extra" href="https://tumerkancimen.com/belagat/" data-i18n="navBelagat">Belâgat ↗</a>
-        <a class="eco-extra" href="https://tumerkancimen.com/harita/" data-i18n="navHarita">Harita ↗</a>
-        <a class="eco-extra" href="https://tumerkancimen.com/lehce/" data-i18n="navLehce">Lehçe ↗</a>
-        <a href="https://tumerkancimen.com/" data-i18n="navSite">Site ↗</a>
+        <a href="https://tumerkancimen.com/yds-yokdil-arapca/" data-i18n="navYds">YDS Arapça</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/belagat/" data-i18n="navBelagat">Belâgat</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/harita/" data-i18n="navHarita">Harita</a>
+        <a class="eco-extra" href="https://tumerkancimen.com/lehce/" data-i18n="navLehce">Lehçe Sözlüğü</a>
+        <a href="https://tumerkancimen.com/" data-i18n="navSite">Site</a>
       </nav>
     </div>
   </div>
-  <div class="hero">
-    <h1><span class="t1">Aibic</span> <span class="t2" data-i18n="heroTitle">İ'râb Motoru</span><span class="ar-sub" lang="ar" dir="rtl">مُحَرِّكُ الإِعْرَاب</span><small data-i18n="heroSub">Sarf · Nahiv · Semantik · Belâgat</small></h1>
-    <div class="orn"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M20 1l7 7-7 7-7-7z"/><path d="M20 5l3 3-3 3-3-3z" fill="#07140f"/><path d="M8 5l3 3-3 3-3-3zM32 5l3 3-3 3-3-3z"/></svg></div>
-    <p class="sub" data-i18n="heroLead">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.</p>
-    <p class="by" data-i18n="heroBy">Hazırlayan: Tümerkan Çimen</p>
-    <img class="hs hs-pill" src="img/ay-isigi.webp" alt="" aria-hidden="true" width="736" height="1308" loading="lazy">
-    <img class="hs hs-dot" src="img/palmiye.webp" alt="" aria-hidden="true" width="736" height="1307" loading="lazy">
+  <div class="tool-head">
+    <h1><span class="t1">Aibic</span> <span class="t2" data-i18n="heroTitle">İ'râb Motoru</span></h1>
+    <p data-i18n="heroLead">Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.</p>
   </div>
 </header>
 
@@ -259,11 +253,12 @@ footer a:hover{text-decoration:underline}
 
   <section class="card" aria-label="Giriş" data-i18n-aria="inputAria">
     <label for="inp" data-i18n="inputLabel">Arapça metin (kelime veya cümle)</label>
-    <textarea id="inp" lang="ar" dir="rtl" spellcheck="false">فَأَسْقَيْنَاكُمُوهُ</textarea>
+    <textarea id="inp" lang="ar" dir="rtl" spellcheck="false">كَأَنَّ وَجْهَكَ الْبَدْرُ</textarea>
     <div class="row">
       <button class="primary" id="go" type="button" data-i18n="btnAnalyze">Analiz et</button>
       <button id="stop" type="button" hidden data-i18n="btnStop">Durdur</button>
       <button class="small" id="ttsInp" type="button" aria-label="Arapça metni sesli dinle" data-i18n="btnListen" data-i18n-aria="btnListenAria">Dinle</button>
+      <div id="irabVoiceBar" style="display:inline-flex;align-items:center"></div>
       <label for="speed" class="meta" style="font-weight:400" data-i18n="speedLabel">Hız:</label>
       <select id="speed">
         <option value="quick" selected data-i18n="speedQuick">Hızlı</option>
@@ -273,9 +268,9 @@ footer a:hover{text-decoration:underline}
     </div>
     <div class="row">
       <span class="meta" data-i18n="examplesLabel">Örnekler:</span>
+      <button class="chip" type="button" data-ex="كَأَنَّ وَجْهَكَ الْبَدْرُ">كَأَنَّ وَجْهَكَ الْبَدْرُ</button>
       <button class="chip" type="button" data-ex="فَأَسْقَيْنَاكُمُوهُ">فَأَسْقَيْنَاكُمُوهُ</button>
       <button class="chip" type="button" data-ex="الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ">الْعِلْمُ نُورٌ وَالْجَهْلُ ظَلَامٌ</button>
-      <button class="chip" type="button" data-ex="كَأَنَّ وَجْهَكَ الْبَدْرُ">كَأَنَّ وَجْهَكَ الْبَدْرُ</button>
     </div>
     <div id="tsWrap" class="ts-wrap"><div id="irabTurnstile"></div></div>
     <div id="histWrap" class="hist-bar" hidden></div>
@@ -305,6 +300,9 @@ footer a:hover{text-decoration:underline}
   </footer>
 </main>
 
+<script src="aibic-data.js?v=20261230"></script>
+<script src="aibic-ui.js?v=20261230"></script>
+<script src="aibic-tts.js?v=20261230"></script>
 <script src="i18n-core.js?v=20261227"></script>
 <script>
 /* ---------- 17 Dil Desteği ---------- */
@@ -315,11 +313,11 @@ var UI_TR = {
   brandTitle: "Aibic İ'râb Motoru",
   brandSub: "Sarf · Nahiv · Belâgat",
   ecoAria: "Aibic ekosistemi",
-  navYds: "YDS ↗",
-  navBelagat: "Belâgat ↗",
-  navHarita: "Harita ↗",
-  navLehce: "Lehçe ↗",
-  navSite: "Site ↗",
+  navYds: "YDS Arapça",
+  navBelagat: "Belâgat",
+  navHarita: "Harita",
+  navLehce: "Lehçe Sözlüğü",
+  navSite: "Site",
   heroTitle: "İ'râb Motoru",
   heroSub: "Sarf · Nahiv · Semantik · Belâgat",
   heroLead: "Arapça kelime veya cümle yaz; i'râb, morfoloji, semantik ve belâgat çözümlemesi çıksın.",
@@ -436,9 +434,9 @@ var UI_TR = {
   stLoadedSaved: "Kayıtlı analizden yüklendi.",
   themeDark: "Karanlık moda geç",
   themeLight: "Açık moda geç",
-  demoOzet: "Tek kelimelik fiil cümlesi: atıf harfi + mazi fiil + fâil + iki mef'ûl + işbâ' harfi.",
-  demoCeviri: "Onu size içirdik (suladık).",
-  demoCumleTuru: "Fiil cümlesi (جملة فعلية), önceki cümleye bağlı",
+  demoOzet: "İsim cümlesinin başına teşbîh harfi كَأَنَّ gelmiştir: كَأَنَّ ismini nasb, haberini ref eder.",
+  demoCeviri: "Sanki yüzün dolunaydır (Yüzün dolunay gibidir).",
+  demoCumleTuru: "İsim cümlesi (جملة اسمية منسوخة بكأنّ)",
   demoWarn1: "Bu bir örnek sonuçtur. Kendi metnini yazıp 'Analiz et' düğmesine bas.",
   demoWarn2: "Motorun çıktısı bir ön çözümlemedir; hocanın kabul ettiği kaynakla karşılaştırmadan ödevde kullanma."
 };
@@ -473,18 +471,93 @@ function buildPrompt(input){
     '8. Keep `guven` strictly one of: "kesin", "tartismali", "emin_degilim"; keep `tur` strictly one of: "harf", "fiil", "isim", "zamir", "ek".\n\n' +
     'OUTPUT SCHEMA (exact keys):\n' + SCHEMA + '\n\nARABIC TEXT:\n' + input;
 }
-/* ---------- Örnek sonuç ---------- */
-var DEMO = {
+/* ---------- Örnek sonuçlar ---------- */
+var DEMO_BEDR = {
+  demo: true,
+  girdi: "كَأَنَّ وَجْهَكَ الْبَدْرُ",
+  harekeEklendi: false,
+  ozet_tr: "İsim cümlesinin başına teşbîh harfi كَأَنَّ gelmiştir: كَأَنَّ ismini nasb, haberini ref eder.",
+  ceviri_tr: "Sanki yüzün dolunaydır (Yüzün dolunay gibidir).",
+  cumle_turu: "İsim cümlesi (جملة اسمية منسوخة بكأنّ)",
+  cumle_ogeleri: [
+    {oge:"Harf-i Müşebbeh", metin:"كَأَنَّ", aciklama:"Teşbîh ve nasb harfi (إنّ ve kardeşlerinden)"},
+    {oge:"كَأَنَّ'nin İsmi", metin:"وَجْهَكَ", aciklama:"Mansub isim + muzâfun ileyh zamir (كَ)"},
+    {oge:"كَأَنَّ'nin Haberi", metin:"الْبَدْرُ", aciklama:"Merfû haber"}
+  ],
+  vecihler: [],
+  kelimeler: [
+    {
+      yuzey: "كَأَنَّ",
+      parcalar: [
+        {metin:"كَأَنَّ", etiket_ar:"حرف تشبيه ونصب", etiket_tr:"Teşbîh ve nasb harfi", tur:"harf", irab_ar:"كَأَنَّ: حرف تشبيه ونصب مبني على الفتح لا محل له من الإعراب"}
+      ],
+      kok: "—", vezin: "—", bab: "—", tasrif: "—",
+      kelime_turu: "Harf (إِنَّ ve kardeşlerinden)",
+      anlam_kok_tr: "Benzetme (teşbîh) edatı: sanki, ... gibi.",
+      anlam_baglam_tr: "İsim cümlesinin başına gelerek mübtedayı (ismini) nasb, haberi ref eder.",
+      anlam_alani: "Benzetme ve kıyas",
+      es_anlamlilar: ["مِثْلَ"], zit: [], ilgili: ["إِنَّ","لَعَلَّ","لَيْتَ"],
+      nahiv_tr: "İsmini fetha ile nasb, haberini damme ile ref eder.",
+      guven: "kesin",
+      not_tr: "Belâgatta teşbîh-i müekked/mürsel kuruluşlarında yaygın kullanılır."
+    },
+    {
+      yuzey: "وَجْهَكَ",
+      parcalar: [
+        {metin:"وَجْهَ", etiket_ar:"اسم كأنّ منصوب", etiket_tr:"كَأَنَّ'nin ismi", tur:"isim", irab_ar:"وَجْهَ: اسم كأنّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره، وهو مضاف"},
+        {metin:"كَ", etiket_ar:"مضاف إليه", etiket_tr:"Muzâfun ileyh zamir", tur:"zamir", irab_ar:"الكاف: ضمير متصل مبني على الفتح في محل جر مضاف إليه"}
+      ],
+      kok: "و ج ه", vezin: "فَعْل", bab: "—", tasrif: "وَجْه – وُجُوه / أَوْجُه",
+      kelime_turu: "Câmid isim + bitişik mecrûr zamir",
+      anlam_kok_tr: "و-ج-ه: yüz, çehre, yön.",
+      anlam_baglam_tr: "Muhatabın yüzü; teşbîhte müşebbehtir (benzeyen).",
+      anlam_alani: "İnsan ve görünüm",
+      es_anlamlilar: ["مُحَيَّا"], zit: [], ilgili: ["وِجْهَة","تَوَجُّه","وَجِيه"],
+      nahiv_tr: "كَأَنَّ'nin mansub ismidir; muhatap zamirine (كَ) muzâf olarak ma‘rife olmuştur.",
+      guven: "kesin",
+      not_tr: ""
+    },
+    {
+      yuzey: "الْبَدْرُ",
+      parcalar: [
+        {metin:"الْ", etiket_ar:"أداة تعريف", etiket_tr:"Harf-i ta‘rîf", tur:"harf", irab_ar:"الْ: حرف تعريف مبني على السكون لا محل له من الإعراب"},
+        {metin:"بَدْرُ", etiket_ar:"خبر كأنّ مرفوع", etiket_tr:"كَأَنَّ'nin haberi", tur:"isim", irab_ar:"الْبَدْرُ: خبر كأنّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره"}
+      ],
+      kok: "ب د ر", vezin: "فَعْل", bab: "—", tasrif: "بَدْر – بُدُور",
+      kelime_turu: "İsim (ma‘rife)",
+      anlam_kok_tr: "ب-د-ر: dolunay, ayın on dördü.",
+      anlam_baglam_tr: "Parlaklık ve güzellikte kendisine benzetilen (müşebbehün bih).",
+      anlam_alani: "Gök cisimleri ve güzellik",
+      es_anlamlilar: ["الْقَمَرُ الْمُكْتَمِلُ"], zit: [], ilgili: ["قَمَر","هِلَال","بَادِرَة"],
+      nahiv_tr: "كَأَنَّ'nin merfû haberidir; ref alameti sondaki açık dammedir.",
+      guven: "kesin",
+      not_tr: ""
+    }
+  ],
+  belagat: {
+    meani: [
+      {baslik:"İhbârî cümle ve teşbîh vurgusu", delil:"كَأَنَّ وَجْهَكَ الْبَدْرُ", aciklama_tr:"كَأَنَّ harfi benzetmeyi kuvvetli bir mübâlağa ve pekiştirme tonuyla sunar.", guven:"kesin"}
+    ],
+    beyan: [
+      {baslik:"Teşbîh-i mürsel mücmel (التشبيه المرسل المجمل)", delil:"كَأَنَّ وَجْهَكَ الْبَدْرُ", aciklama_tr:"Müşebbeh (وَجْهَكَ), müşebbehün bih (الْبَدْرُ) ve teşbîh edatı (كَأَنَّ) zikredilmiş; vech-i şebeh (parlaklık/güzellik) hazfedilmiştir.", guven:"kesin"}
+    ],
+    bedi: [],
+    ozet_tr: "Cümle klasik belâgatta teşbîh-i mürsel mücmelin en yalın ve yaygın örneklerindendir."
+  },
+  uyarilar: ["Bu bir örnek sonuçtur. Kendi metnini yazıp 'Analiz et' düğmesine bas.", "Motorun çıktısı bir ön çözümlemedir; hocanın kabul ettiği kaynakla karşılaştırmadan ödevde kullanma."]
+};
+
+var DEMO_ESQAYNA = {
   demo: true,
   girdi: "فَأَسْقَيْنَاكُمُوهُ",
   harekeEklendi: false,
-  ozet_tr: "Tek kelimelik fiil cümlesi: atıf harfi + mazi fiil + fâil + iki mef'ûl + işbâ' harfi.",
-  ceviri_tr: "Onu size içirdik (suladık).",
+  ozet_tr: "Tek kelimelik fiil cümlesi (Hicr 15/22): atıf harfi + mazi fiil + ta‘zîm zamiri (فَاعِل) + iki mef'ûl + işbâ' vavı.",
+  ceviri_tr: "Onu (yağmur suyunu) size içirdik.",
   cumle_turu: "Fiil cümlesi (جملة فعلية), önceki cümleye bağlı",
   cumle_ogeleri: [
     {oge:"Fiil", metin:"أَسْقَيْ", aciklama:"Mazi fiil (İf'âl bâbı)"},
-    {oge:"Fâil", metin:"نَا", aciklama:"Bitişik merfû zamir"},
-    {oge:"1. Mef'ûl", metin:"كُمُ", aciklama:"Muhatap zamiri (size)"},
+    {oge:"Fâil", metin:"نَا", aciklama:"Allah'a nispetle ta‘zîm (تعظيم) bildiren bitişik merfû zamir"},
+    {oge:"1. Mef'ûl", metin:"كُمُو", aciklama:"Kâf zamiri (1. mef'ûl) + cemî mîmi + işbâ' vavı"},
     {oge:"2. Mef'ûl", metin:"هُ", aciklama:"Gâib zamiri (onu)"}
   ],
   vecihler: [],
@@ -493,30 +566,35 @@ var DEMO = {
     parcalar: [
       {metin:"فَ", etiket_ar:"حرف عطف", etiket_tr:"Atıf harfi", tur:"harf", irab_ar:"الفاء: حرف عطف مبني على الفتح لا محل له من الإعراب"},
       {metin:"أَسْقَيْ", etiket_ar:"فعل ماض", etiket_tr:"Mazi fiil", tur:"fiil", irab_ar:"أسقى: فعل ماض مبني على السكون لاتصاله بضمير الرفع المتحرك (نا)"},
-      {metin:"نَا", etiket_ar:"فاعل", etiket_tr:"Fâil", tur:"zamir", irab_ar:"نا: ضمير متصل مبني على السكون في محل رفع فاعل"},
-      {metin:"كُمُ", etiket_ar:"مفعول به أول", etiket_tr:"Birinci mef'ûlün bih", tur:"zamir", irab_ar:"كم: ضمير متصل مبني على الضم في محل نصب مفعول به أول"},
-      {metin:"و", etiket_ar:"حرف إشباع", etiket_tr:"İşbâ' harfi", tur:"ek", irab_ar:"الواو: حرف إشباع لا محل له من الإعراب"},
+      {metin:"نَا", etiket_ar:"فاعل", etiket_tr:"Fâil (Ta‘zîm)", tur:"zamir", irab_ar:"نا: ضمير متصل مبني على السكون في محل رفع فاعل (للتعظيم)"},
+      {metin:"كُمُو", etiket_ar:"مفعول به أول", etiket_tr:"Birinci mef'ûlün bih + cemî + işbâ'", tur:"zamir", irab_ar:"الكاف ضمير متصل مبني على الضم في محل نصب مفعول به أول، والميم علامة الجمع، والواو حرف إشباع"},
       {metin:"هُ", etiket_ar:"مفعول به ثان", etiket_tr:"İkinci mef'ûlün bih", tur:"zamir", irab_ar:"الهاء: ضمير متصل مبني على الضم في محل نصب مفعول به ثان"}
     ],
     kok: "س ق ي", vezin: "أَفْعَلَ", bab: "İf'âl", tasrif: "أَسْقَى – يُسْقِي – إِسْقَاءً",
     kelime_turu: "Fiil + bitişik zamirler (tek kelime yazılır)",
     anlam_kok_tr: "س-ق-ي: su vermek, sulamak.",
-    anlam_baglam_tr: "İf'âl babı fiile bir mef'ûl daha kazandırır: 'içirdik, sulattık'. Burada iki mef'ûl alır (size, onu).",
+    anlam_baglam_tr: "İf'âl bâbı fiile bir mef'ûl daha kazandırır: 'içirdik, sulattık'. Burada iki mef'ûl alır (size, onu).",
     anlam_alani: "Su, sulama, yağmur",
     es_anlamlilar: ["سَقَى"], zit: [], ilgili: ["سِقَايَة","سَاقٍ","مَسْقًى"],
-    nahiv_tr: "Fiil iki mef'ûl alır. Bitişik zamirler sırayla gelir: önce muhatap zamiri (كم), sonra gâib zamiri (ه).",
+    nahiv_tr: "Fiil iki mef'ûl alır. Kâf zamiri birinci mef'ûldür; mîm cemî alameti, vav ise işbâ' harfidir.",
     guven: "kesin",
-    not_tr: "كُمُو yazımındaki و, mîmü'l-cem'in dammeyle işbâ'ıdır. Kıraat ve rasm bilgisi bu motorla doğrulanmadı."
+    not_tr: "Hicr sûresi 15/22. âyette yer alır; Kur'ân'daki en uzun tek kelime olarak bilinir."
   }],
   belagat: {
     meani: [
-      {baslik:"İcâz (yoğun anlatım)", delil:"فَأَسْقَيْنَاكُمُوهُ", aciklama_tr:"Fiil, fâil ve iki mef'ûl tek kelimede toplanmıştır; kısa ve yoğun anlatım örneği sayılabilir.", guven:"tartismali"},
-      {baslik:"'نا' ile azamet ihtimali", delil:"نَا", aciklama_tr:"Tek bir fâil için çoğul zamir kullanılıyorsa tazim anlamı taşıyabilir. Tek kelimeden bağlam çıkmaz, cümlenin bütünü gerekir.", guven:"emin_degilim"}
+      {baslik:"تَعْظِيم ('نا' zamiriyle yüceltme)", delil:"نَا", aciklama_tr:"Hicr 15/22 âyetinde Allah’a nispette kullanılan 'نَا' zamiri kesin olarak تَعْظِيم (azamet ve yücelik) bildirir.", guven:"kesin"},
+      {baslik:"İcâz (yoğun anlatım)", delil:"فَأَسْقَيْنَاكُمُوهُ", aciklama_tr:"Atıf, fiil, fâil ve iki mef'ûl tek bir kelimede toplanarak yüksek bir icâz sağlar.", guven:"kesin"}
     ],
     beyan: [], bedi: [],
-    ozet_tr: "Tek kelime olduğu için beyân ve bedî' unsuru yok; belâgat yönü icâz ile sınırlı."
+    ozet_tr: "Hicr 15/22 bağlamında Allah'a nispet edilen 'نَا' zamiri kesin olarak تَعْظِيم bildirir; tüm cümle öğelerinin tek kelimede toplanması ise belirgin bir icâzdır."
   },
   uyarilar: ["Bu bir örnek sonuçtur. Kendi metnini yazıp 'Analiz et' düğmesine bas.", "Motorun çıktısı bir ön çözümlemedir; hocanın kabul ettiği kaynakla karşılaştırmadan ödevde kullanma."]
+};
+
+var DEMO = DEMO_BEDR;
+var PRESET_DEMOS = {
+  "كَأَنَّ وَجْهَكَ الْبَدْرُ": DEMO_BEDR,
+  "فَأَسْقَيْنَاكُمُوهُ": DEMO_ESQAYNA
 };
 
 /* ---------- Motor istemi ---------- */
@@ -537,7 +615,8 @@ var PROMPT =
 '5. Belâgatta zorlama yapma: her tespit için delil alanına metinden kelimeyi yaz. Belâgat unsuru yoksa ilgili diziyi boş bırak ve ozet_tr içinde bunu söyle. meani: haber/inşâ, tekit, takdîm-te\'hîr, hazf, kasr, fasl-vasl, icâz-ıtnâb vb. beyan: teşbih, istiâre, mecâz, kinâye. bedî\': cinâs, tıbâk, mukâbele, seci\', iktibâs vb.\n' +
 '6. Açıklamalar Türkçe, terimler Arapça yazılışı ile birlikte. ÇOK KISA yaz: her açıklama en çok 1 cümle; es_anlamlilar, zit, ilgili, meani, beyan, bedi, vecihler en çok 3 öğe; cumle_ogeleri en çok 6 temel öge. Boş alanı "" bırak. Hızlı yanıt ver.\n' +
 '7. En çok 18 kelime işle; fazlası varsa uyarilar içinde belirt.\n' +
-'8. Cümle düzeyindeki nahiv ilişkilerini cumle_ogeleri dizisine ve ilgili kelimenin irab_ar / nahiv_tr alanlarına yaz.\n\n' +
+'8. Cümle düzeyindeki nahiv ilişkilerini cumle_ogeleri dizisine ve ilgili kelimenin irab_ar / nahiv_tr alanlarına yaz.\n' +
+'9. كُمُو / فَأَسْقَيْنَاكُمُوهُ benzeri yapılarda ك zamirini ayrı çözümle: "الكاف ضمير متصل مبني على الضم في محل نصب مفعول به أول، والميم علامة الجمع، والواو حرف إشباع". Kur\'ân âyetlerinde Allah\'a nispet edilen "نا" zamiri (ör. Hicr 15/22) için kesin olarak تعظيم bildirir de, "emin_degilim" veya "ihtimal" deme.\n\n' +
 'ÇIKTI ŞEMASI (bu anahtarlarla):\n' + SCHEMA + '\n\nMETİN:\n';
 
 /* ---------- Yardımcılar ---------- */
@@ -577,42 +656,22 @@ function renderHist(){
     }).join('') + '</div>';
 }
 
-/* ---------- Sesli okuma (TTS — Hamed Neural MP3 + Doğal Ses Öncelikli) ---------- */
-var _irabAudio = null;
-(function(){ var s = document.createElement('script'); s.src = 'audio/map.js?v=20261229'; document.head.appendChild(s); })();
-function speakAr(text){
-  if(_irabAudio){ try{ _irabAudio.pause(); _irabAudio.currentTime = 0; }catch(_){} _irabAudio = null; }
-  var clean = String(text||'').replace(/\([^)]*\)/g,' ').replace(/ـ+/g,'').replace(/\s+/g,' ').trim();
-  if(!clean) return;
-  var mp = window.IRAB_AUDIO_MAP;
-  if(mp && mp[clean]){
-    try{
-      var a = new Audio('audio/' + mp[clean]);
-      _irabAudio = a;
-      a.play().catch(function(){ _irabSpeakWeb(clean); });
-      return;
-    }catch(_){}
+/* ---------- Sesli okuma (Ortak AIBIC_TTS Fushâ Nöral Altyapısı) ---------- */
+(function(){
+  var s = document.createElement('script');
+  s.src = 'audio/map.js?v=20261229';
+  s.onload = function(){
+    if(window.AIBIC_TTS && window.IRAB_AUDIO_MAP) window.AIBIC_TTS.setAudioPack('audio/', window.IRAB_AUDIO_MAP, 'fusha');
+  };
+  document.head.appendChild(s);
+})();
+function speakAr(text, btn){
+  if(window.AIBIC_TTS){
+    if(window.IRAB_AUDIO_MAP) window.AIBIC_TTS.setAudioPack('audio/', window.IRAB_AUDIO_MAP, 'fusha');
+    window.AIBIC_TTS.speak(text, { button: btn || null, profile: 'fusha', firstOnly: false });
+    return;
   }
-  _irabSpeakWeb(clean);
-}
-function _irabSpeakWeb(clean){
-  var SS = window.speechSynthesis, UT = window.SpeechSynthesisUtterance;
-  if(!SS || !UT){ setStatus(T('ttsUnsupported'), true); return; }
-  try{ SS.cancel(); }catch(_){}
-  setTimeout(function(){
-    var voices = []; try{ voices = SS.getVoices() || []; }catch(_){}
-    var ar = voices.filter(function(x){ return /^ar([-_]|$)/i.test(x.lang||''); }).sort(function(a,b){
-      var sc = function(v){ var n=(v.name||'').toLowerCase(), s=0; if(/hamed/i.test(n))s+=200; if(/natural|neural|online|premium|enhanced|google/i.test(n))s+=100; if(/ar[-_]sa/i.test(v.lang))s+=30; return s; };
-      return sc(b) - sc(a);
-    });
-    var v = ar[0] || null;
-    var u = new UT(clean);
-    u.lang = v ? v.lang : 'ar-SA';
-    if(v) u.voice = v;
-    u.rate = 0.85;
-    u.onerror = function(e){ if(!e || (e.error!=='canceled' && e.error!=='interrupted')) setStatus(T('ttsNoArabic'), true); };
-    try{ if(SS.paused) SS.resume(); SS.speak(u); }catch(_){ setStatus(T('ttsFailed'), true); }
-  }, 60);
+  if(window.AIBIC_UI) window.AIBIC_UI.toast('Ses çalınamadı', true);
 }
 
 /* ---------- Durum ---------- */
@@ -958,12 +1017,31 @@ function normalize(d, input){
   d.cumle_ogeleri = arr(d.cumle_ogeleri);
   d.vecihler = arr(d.vecihler);
   d.kelimeler = arr(d.kelimeler).map(function(w){
-    w.parcalar = arr(w.parcalar);
+    w.parcalar = arr(w.parcalar).map(function(p){
+      if(p && typeof p.irab_ar === 'string' && /كم\s*:?\s*ضمير متصل مبني على الضم/.test(p.irab_ar)){
+        p.irab_ar = 'الكاف ضمير متصل مبني على الضم في محل نصب مفعول به أول، والميم علامة الجمع، والواو حرف إشباع';
+      }
+      return p;
+    });
     if(!w.parcalar.length) w.parcalar = [{metin:w.yuzey||'',etiket_ar:'',etiket_tr:'',tur:'',irab_ar:''}];
     var joined = w.parcalar.map(function(p){return p.metin||''}).join('');
     if(strip(joined)!==strip(w.yuzey)) d.uyarilar.push('"'+w.yuzey+'" kelimesinin parçalara bölünmesi yüzey yazılışla birebir uyuşmuyor; parçaları kontrol et.');
     return w;
   });
+  var plainIn = String(input||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+  if(plainIn.indexOf('فأسقيناكموه') >= 0 && d.belagat && Array.isArray(d.belagat.meani)){
+    d.belagat.meani = d.belagat.meani.map(function(m){
+      if(m && (/azamet ihtimali|ihtimal/i.test(m.baslik||'') || m.delil === 'نا' || m.delil === 'نَا')){
+        return {
+          baslik: "تَعْظِيم ('نا' zamiriyle yüceltme)",
+          delil: 'نَا',
+          aciklama_tr: "Allah’a nispette kullanılan 'نَا' zamiri kesin olarak تَعْظِيم bildirir.",
+          guven: 'kesin'
+        };
+      }
+      return m;
+    });
+  }
   return d;
 }
 
@@ -995,10 +1073,15 @@ function resolveTsWaiters(tok){
   var list = tsWaiters.splice(0, tsWaiters.length);
   list.forEach(function(fn){ try{ fn(tok); }catch(_){} });
 }
+var TS_SESSION_KEY = 'irab_ts_session_v1';
+function getSessionToken(){ try{ return sessionStorage.getItem(TS_SESSION_KEY) || ''; }catch(_){ return ''; } }
+function setSessionToken(tok){ try{ if(tok) sessionStorage.setItem(TS_SESSION_KEY, tok); else sessionStorage.removeItem(TS_SESSION_KEY); }catch(_){} }
+
 function syncTsVisibility(){
   var wrap = $('tsWrap'); if(!wrap) return;
   var hasOwnKey = !!store(PROV[provider()].keyName);
-  wrap.hidden = hasOwnKey;
+  var hasSession = !!getSessionToken();
+  wrap.hidden = hasOwnKey || hasSession;
 }
 function renderTurnstileWidget(){
   var host = $('irabTurnstile');
@@ -1063,10 +1146,11 @@ async function callGemini(key, prompt, tier, signal, turnstileToken){
       body: JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:gen})
     });
   }else{
+    var sTok = getSessionToken();
     res = await fetch(PROXY_URL, {
       method:'POST', signal:signal,
       headers:{'content-type':'application/json'},
-      body: JSON.stringify({prompt:prompt, tier:tier, turnstileToken:turnstileToken || ''})
+      body: JSON.stringify({prompt:prompt, tier:tier, turnstileToken:turnstileToken || '', sessionToken:sTok || ''})
     });
   }
   var j = await res.json().catch(function(){return {}});
@@ -1075,6 +1159,13 @@ async function callGemini(key, prompt, tier, signal, turnstileToken){
     e.status = res.status;
     if(j.error && j.error.code) e.code = j.error.code;
     throw e;
+  }
+  if(!key){
+    var newSess = res.headers.get('x-irab-session');
+    if(newSess){
+      setSessionToken(newSess);
+      syncTsVisibility();
+    }
   }
   var c = arr(j.candidates)[0] || {};
   var text = arr(c.content && c.content.parts).map(function(p){return p.text||''}).join('');
@@ -1125,12 +1216,15 @@ async function analyze(){
   try{
     var t0 = Date.now(), r;
     if(viaProxy){
-      setStatus(T('stVerifying'));
-      var tsTok = await waitForTurnstileToken(ctl.signal);
-      if(!tsTok){
-        var te = new Error(T('errTurnstile'));
-        te.code = 'turnstile_failed';
-        throw te;
+      var tsTok = '';
+      if(!getSessionToken()){
+        setStatus(T('stVerifying'));
+        tsTok = await waitForTurnstileToken(ctl.signal);
+        if(!tsTok){
+          var te = new Error(T('errTurnstile'));
+          te.code = 'turnstile_failed';
+          throw te;
+        }
       }
       t0 = Date.now();
       setStatus(T('stAnalyzing'));
@@ -1164,7 +1258,12 @@ async function analyze(){
     setStatus(r.cacheHit ? T('stReadyCache') : (r.viaFallback ? T('stReadyFallback') + ' ' + sec + ' ' + T('secUnit') + ').' : T('stReady') + sec + ' ' + T('secUnit') + ').'));
   }catch(e){
     if(e && e.name==='AbortError') setStatus(timedOut ? T('errTimeout') : T('stStopped'), timedOut);
-    else if(e && e.code==='turnstile_failed') setStatus(e.message || T('errTurnstile'), true);
+    else if(e && e.code==='turnstile_failed'){
+      setSessionToken('');
+      syncTsVisibility();
+      resetTurnstile();
+      setStatus(e.message || T('errTurnstile'), true);
+    }
     else if(e && e.code==='not_granted') setStatus(T('errNoGrant'), true);
     else if(e && (e.code==='rate_limited' || e.status===429)) setStatus(T('errRateLimit'), true);
     else if(e && viaProxy && e.status===403) setStatus((e.message && /doğrulama/i.test(e.message)) ? e.message : T('errProxy403'), true);
@@ -1174,7 +1273,7 @@ async function analyze(){
   }finally{
     if(tickTimer) clearInterval(tickTimer);
     if(timeoutTimer) clearTimeout(timeoutTimer);
-    if(viaProxy) resetTurnstile();
+    if(viaProxy && !getSessionToken()) resetTurnstile();
     busy(false);
   }
 }
@@ -1182,9 +1281,19 @@ async function analyze(){
 /* ---------- Olaylar ---------- */
 $('go').addEventListener('click', analyze);
 $('stop').addEventListener('click', function(){ if(ctl) ctl.abort(); });
-$('ttsInp').addEventListener('click', function(){ speakAr($('inp').value); });
+$('ttsInp').addEventListener('click', function(){ speakAr($('inp').value, $('ttsInp')); });
 document.querySelectorAll('[data-ex]').forEach(function(b){
-  b.addEventListener('click', function(){ $('inp').value = b.getAttribute('data-ex'); $('inp').focus(); });
+  b.addEventListener('click', function(){
+    var ex = b.getAttribute('data-ex');
+    $('inp').value = ex;
+    if(PRESET_DEMOS[ex]){
+      state.data = PRESET_DEMOS[ex];
+      state.tab = 'irab';
+      render();
+      setStatus('');
+    }
+    $('inp').focus();
+  });
 });
 $('histWrap').addEventListener('click', function(e){
   if(e.target.id === 'histClear'){ store(HIST_KEY, null); renderHist(); setStatus(T('stHistCleared')); return; }
@@ -1210,7 +1319,7 @@ $('out').addEventListener('click', function(e){
   if(t){ state.tab = t.getAttribute('data-tab'); render(); return; }
   var m = e.target.closest('[data-mode]');
   if(m){ state.mode = m.getAttribute('data-mode'); store('irab_mode', state.mode); render(); return; }
-  if(e.target.id==='ttsRes'){ speakAr(state.data && state.data.girdi); return; }
+  if(e.target.closest('#ttsRes')){ speakAr(state.data && state.data.girdi, e.target.closest('#ttsRes')); return; }
   if(e.target.id==='dlPng'){
     var elP = $('copied');
     if(elP) elP.textContent = T('stPngPrep');
@@ -1297,6 +1406,36 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
       analyze();
     }
   }catch(_){}
+})();
+
+/* Ortak Mobil Menü, Alt Gezinme Çubuğu ve Lucide Dinle ikonu */
+(function(){
+  if(!window.AIBIC_UI) return;
+  AIBIC_UI.initHeaderMenu({ current: 'irab' });
+  var bnav = AIBIC_UI.initBottomNav([
+    { id: 'irab', label: "İ'râb", icon: 'align-right' },
+    { id: 'sarf', label: 'Morfoloji', icon: 'layers' },
+    { id: 'anlam', label: 'Semantik', icon: 'book-open' },
+    { id: 'belagat', label: 'Belâgat', icon: 'pen-tool' }
+  ], function(id){
+    state.tab = id;
+    render();
+    var outEl = $('out');
+    if(outEl) outEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  var origRender = render;
+  render = function(){
+    origRender();
+    if(bnav) bnav.setActive(state.tab);
+    var tr = $('ttsRes');
+    if(tr){
+      tr.innerHTML = AIBIC_UI.icon('volume-2', 15) + '<span>' + esc(T('btnListen')) + '</span>';
+    }
+  };
+  var ti = $('ttsInp');
+  if(ti) ti.innerHTML = AIBIC_UI.icon('volume-2', 15) + '<span>' + esc(T('btnListen')) + '</span>';
+  if(window.AIBIC_TTS && $('irabVoiceBar')) window.AIBIC_TTS.mountVoiceBar($('irabVoiceBar'));
+  render();
 })();
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onIrabTurnstileLoad&render=explicit" async defer></script>

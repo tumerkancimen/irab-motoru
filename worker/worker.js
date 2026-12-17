@@ -137,9 +137,40 @@ function cors(origin) {
     'access-control-allow-origin': origin,
     'access-control-allow-methods': 'POST, OPTIONS',
     'access-control-allow-headers': 'content-type',
-    'access-control-expose-headers': 'x-irab-cache, x-irab-provider, x-irab-model',
+    'access-control-expose-headers': 'x-irab-cache, x-irab-provider, x-irab-model, x-irab-session',
     'vary': 'origin'
   };
+}
+
+/* Oturum başında bir kez Turnstile doğrulaması: 6 saat geçerli HMAC-SHA256 imzalı oturum token'ı */
+const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
+async function signSessionToken(clientIp, secret) {
+  const exp = Date.now() + SESSION_TTL_MS;
+  const ipHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clientIp + ':' + secret));
+  const ipTag = Array.from(new Uint8Array(ipHashBuf).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+  const payload = exp + '.' + ipTag;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const sig = Array.from(new Uint8Array(sigBuf), b => b.toString(16).padStart(2, '0')).join('');
+  return payload + '.' + sig;
+}
+async function verifySessionToken(token, clientIp, secret) {
+  if (typeof token !== 'string' || !secret) return false;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  const exp = Number(parts[0]);
+  if (!Number.isFinite(exp) || Date.now() > exp) return false;
+  const ipHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clientIp + ':' + secret));
+  const ipTag = Array.from(new Uint8Array(ipHashBuf).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+  if (parts[1] !== ipTag) return false;
+  const payload = parts[0] + '.' + parts[1];
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const expected = Array.from(new Uint8Array(sigBuf), b => b.toString(16).padStart(2, '0')).join('');
+  if (parts[2].length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= parts[2].charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
 }
 
 function json(obj, status, origin, extraHeaders) {
@@ -392,11 +423,23 @@ export default {
     let body;
     try { body = await request.json(); } catch (_) { return json({ error: { message: 'Geçersiz istek.' } }, 400, origin); }
 
+    const sessionToken = typeof body.sessionToken === 'string' ? body.sessionToken : '';
     const tsToken = typeof body.turnstileToken === 'string'
       ? body.turnstileToken
       : (typeof body['cf-turnstile-response'] === 'string' ? body['cf-turnstile-response'] : '');
     const clientIp = request.headers.get('cf-connecting-ip') || '';
-    const humanOk = await verifyTurnstile(tsToken, clientIp, env);
+    let issuedSession = '';
+    let humanOk = false;
+    if (sessionToken) {
+      humanOk = await verifySessionToken(sessionToken, clientIp, env.TURNSTILE_SECRET);
+      if (humanOk) issuedSession = sessionToken;
+    }
+    if (!humanOk) {
+      humanOk = await verifyTurnstile(tsToken, clientIp, env);
+      if (humanOk) {
+        issuedSession = await signSessionToken(clientIp, env.TURNSTILE_SECRET);
+      }
+    }
     if (!humanOk) {
       return json({
         error: {
@@ -429,6 +472,7 @@ export default {
               'content-type': 'application/json',
               'x-irab-cache': 'HIT',
               'x-irab-provider': 'cache',
+              ...(issuedSession ? { 'x-irab-session': issuedSession } : {}),
               ...cors(origin)
             }
           });
@@ -490,6 +534,7 @@ export default {
         'x-irab-cache': 'MISS',
         'x-irab-provider': result.provider,
         'x-irab-model': result.model,
+        ...(issuedSession ? { 'x-irab-session': issuedSession } : {}),
         ...cors(origin)
       }
     });
