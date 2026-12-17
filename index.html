@@ -259,7 +259,7 @@ footer a:hover{text-decoration:underline}
       <button id="stop" type="button" hidden data-i18n="btnStop">Durdur</button>
       <button class="small" id="ttsInp" type="button" aria-label="Arapça metni sesli dinle" data-i18n="btnListen" data-i18n-aria="btnListenAria">Dinle</button>
       <div id="irabVoiceBar" style="display:inline-flex;align-items:center"></div>
-      <label for="speed" class="meta" style="font-weight:400" data-i18n="speedLabel">Hız:</label>
+      <label for="speed" class="meta" style="font-weight:400" data-i18n="speedLabel">Analiz:</label>
       <select id="speed">
         <option value="quick" selected data-i18n="speedQuick">Hızlı</option>
         <option value="default" data-i18n="speedDefault">Dengeli</option>
@@ -328,7 +328,7 @@ var UI_TR = {
   btnStop: "Durdur",
   btnListen: "Dinle",
   btnListenAria: "Arapça metni sesli dinle",
-  speedLabel: "Hız:",
+  speedLabel: "Analiz:",
   speedQuick: "Hızlı",
   speedDefault: "Dengeli",
   speedComplex: "Ayrıntılı (yavaş)",
@@ -442,7 +442,7 @@ var UI_TR = {
 };
 var curLang = I18N ? I18N.getLang('tr') : 'tr';
 var curDict = null;
-var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261226') : function(){ return Promise.resolve(null); };
+var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261228') : function(){ return Promise.resolve(null); };
 function T(k){ return (curDict && curDict[k]) || UI_TR[k] || k; }
 function getLocalizedDemo(){
   if(curLang === 'tr' || !curDict) return DEMO;
@@ -671,7 +671,7 @@ function speakAr(text, btn){
     window.AIBIC_TTS.speak(text, { button: btn || null, profile: 'fusha', firstOnly: false });
     return;
   }
-  if(window.AIBIC_UI) window.AIBIC_UI.toast('Ses çalınamadı', true);
+  if(window.AIBIC_UI) window.AIBIC_UI.toast(T('ttsFailed'), true);
 }
 
 /* ---------- Durum ---------- */
@@ -1082,6 +1082,16 @@ function syncTsVisibility(){
   var hasOwnKey = !!store(PROV[provider()].keyName);
   var hasSession = !!getSessionToken();
   wrap.hidden = hasOwnKey || hasSession;
+  /* "Ayrıntılı" katmanı yalnız kendi anahtarınla çalışır; ortak Worker'da kapalıdır ve sessizce Dengeli'ye düşerdi */
+  var sp = $('speed');
+  if(sp){
+    var opt = sp.querySelector('option[value="complex"]');
+    if(opt){
+      opt.disabled = !hasOwnKey;
+      opt.hidden = !hasOwnKey;
+      if(!hasOwnKey && sp.value === 'complex') sp.value = 'default';
+    }
+  }
 }
 function renderTurnstileWidget(){
   var host = $('irabTurnstile');
@@ -1134,7 +1144,7 @@ function waitForTurnstileToken(signal){
   });
 }
 
-async function callGemini(key, prompt, tier, signal, turnstileToken){
+async function callGemini(key, prompt, tier, signal, turnstileToken, inputText){
   var res;
   if(key){
     var model = GEMINI_MODELS[tier] || GEMINI_MODELS['default'];
@@ -1150,22 +1160,24 @@ async function callGemini(key, prompt, tier, signal, turnstileToken){
     res = await fetch(PROXY_URL, {
       method:'POST', signal:signal,
       headers:{'content-type':'application/json'},
-      body: JSON.stringify({prompt:prompt, tier:tier, turnstileToken:turnstileToken || '', sessionToken:sTok || ''})
+      /* text+lang: yeni Worker istemi sunucuda kurar. prompt: Worker henüz güncellenmediyse eski yol (güncelleme sonrası kaldırılabilir). */
+      body: JSON.stringify({text:inputText, lang:curLang, prompt:prompt, tier:tier, turnstileToken:turnstileToken || '', sessionToken:sTok || ''})
     });
   }
   var j = await res.json().catch(function(){return {}});
-  if(!res.ok){
-    var e = new Error((j.error && j.error.message) || ('API hatası ('+res.status+')'));
-    e.status = res.status;
-    if(j.error && j.error.code) e.code = j.error.code;
-    throw e;
-  }
   if(!key){
+    /* Turnstile bir kez harcandıysa, analiz hata verse bile sunucunun verdiği oturumu sakla */
     var newSess = res.headers.get('x-irab-session');
     if(newSess){
       setSessionToken(newSess);
       syncTsVisibility();
     }
+  }
+  if(!res.ok){
+    var e = new Error((j.error && j.error.message) || ('API hatası ('+res.status+')'));
+    e.status = res.status;
+    if(j.error && j.error.code) e.code = j.error.code;
+    throw e;
   }
   var c = arr(j.candidates)[0] || {};
   var text = arr(c.content && c.content.parts).map(function(p){return p.text||''}).join('');
@@ -1233,7 +1245,19 @@ async function analyze(){
         if(s >= 1) setStatus(T('stAnalyzing') + ' ' + s + ' ' + T('secUnit') + (s >= 9 ? ' ' + T('stFallbackPrep') : ''));
       }, 1000);
       timeoutTimer = setTimeout(function(){ timedOut = true; if(ctl) ctl.abort(); }, 45000);
-      r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok);
+      try{
+        r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok, input);
+      }catch(se){
+        /* Oturum token'ı geçersizse (süre doldu ya da IP değişti) bir kez yeni Turnstile ile tekrar dene */
+        if(!(se && se.code === 'turnstile_failed' && !tsTok)) throw se;
+        setSessionToken('');
+        syncTsVisibility();
+        setStatus(T('stVerifying'));
+        tsTok = await waitForTurnstileToken(ctl.signal);
+        if(!tsTok) throw se;
+        setStatus(T('stAnalyzing'));
+        r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok, input);
+      }
     }else if(key){
       tickTimer = setInterval(function(){
         var s = Math.round((Date.now()-t0)/1000);
@@ -1401,7 +1425,7 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
     var cached = loadHist().find(function(x){ return x && x.q === q; });
     if(cached){
       state.data = cached.d; state.tab = 'irab'; render();
-      setStatus('Kayıtlı analizden yüklendi.');
+      setStatus(T('stLoadedSaved'));
     }else if(/[\u0600-\u06FF]/.test(q)){
       analyze();
     }
