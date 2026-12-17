@@ -442,7 +442,7 @@ var UI_TR = {
 };
 var curLang = I18N ? I18N.getLang('tr') : 'tr';
 var curDict = null;
-var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261226') : function(){ return Promise.resolve(null); };
+var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261227') : function(){ return Promise.resolve(null); };
 function T(k){ return (curDict && curDict[k]) || UI_TR[k] || k; }
 function getLocalizedDemo(){
   if(curLang === 'tr' || !curDict) return DEMO;
@@ -671,7 +671,7 @@ function speakAr(text, btn){
     window.AIBIC_TTS.speak(text, { button: btn || null, profile: 'fusha', firstOnly: false });
     return;
   }
-  if(window.AIBIC_UI) window.AIBIC_UI.toast('Ses çalınamadı', true);
+  if(window.AIBIC_UI) window.AIBIC_UI.toast(T('ttsFailed'), true);
 }
 
 /* ---------- Durum ---------- */
@@ -1154,18 +1154,19 @@ async function callGemini(key, prompt, tier, signal, turnstileToken){
     });
   }
   var j = await res.json().catch(function(){return {}});
-  if(!res.ok){
-    var e = new Error((j.error && j.error.message) || ('API hatası ('+res.status+')'));
-    e.status = res.status;
-    if(j.error && j.error.code) e.code = j.error.code;
-    throw e;
-  }
   if(!key){
+    /* Turnstile bir kez harcandıysa, analiz hata verse bile sunucunun verdiği oturumu sakla */
     var newSess = res.headers.get('x-irab-session');
     if(newSess){
       setSessionToken(newSess);
       syncTsVisibility();
     }
+  }
+  if(!res.ok){
+    var e = new Error((j.error && j.error.message) || ('API hatası ('+res.status+')'));
+    e.status = res.status;
+    if(j.error && j.error.code) e.code = j.error.code;
+    throw e;
   }
   var c = arr(j.candidates)[0] || {};
   var text = arr(c.content && c.content.parts).map(function(p){return p.text||''}).join('');
@@ -1233,7 +1234,19 @@ async function analyze(){
         if(s >= 1) setStatus(T('stAnalyzing') + ' ' + s + ' ' + T('secUnit') + (s >= 9 ? ' ' + T('stFallbackPrep') : ''));
       }, 1000);
       timeoutTimer = setTimeout(function(){ timedOut = true; if(ctl) ctl.abort(); }, 45000);
-      r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok);
+      try{
+        r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok);
+      }catch(se){
+        /* Oturum token'ı geçersizse (süre doldu ya da IP değişti) bir kez yeni Turnstile ile tekrar dene */
+        if(!(se && se.code === 'turnstile_failed' && !tsTok)) throw se;
+        setSessionToken('');
+        syncTsVisibility();
+        setStatus(T('stVerifying'));
+        tsTok = await waitForTurnstileToken(ctl.signal);
+        if(!tsTok) throw se;
+        setStatus(T('stAnalyzing'));
+        r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok);
+      }
     }else if(key){
       tickTimer = setInterval(function(){
         var s = Math.round((Date.now()-t0)/1000);
@@ -1401,7 +1414,7 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
     var cached = loadHist().find(function(x){ return x && x.q === q; });
     if(cached){
       state.data = cached.d; state.tab = 'irab'; render();
-      setStatus('Kayıtlı analizden yüklendi.');
+      setStatus(T('stLoadedSaved'));
     }else if(/[\u0600-\u06FF]/.test(q)){
       analyze();
     }

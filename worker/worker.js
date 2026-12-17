@@ -449,9 +449,12 @@ export default {
       }, 403, origin);
     }
 
+    // Turnstile bu istekte harcandıysa, analiz hata verse bile oturum token'ı istemciye geri döner.
+    const sessHeader = issuedSession ? { 'x-irab-session': issuedSession } : {};
+
     const prompt = typeof body.prompt === 'string' ? body.prompt : '';
     if (!prompt || prompt.length > MAX_PROMPT_CHARS) {
-      return json({ error: { message: 'Metin boş ya da çok uzun.' } }, 400, origin);
+      return json({ error: { message: 'Metin boş ya da çok uzun.' } }, 400, origin, sessHeader);
     }
 
     const tier = body.tier === 'complex' && env.ALLOW_COMPLEX === '1'
@@ -503,7 +506,8 @@ export default {
       return json(
         { error: { message: 'Çözümleme servisi şu an yoğun (' + (result.sawRateLimit ? 429 : result.lastStatus) + ').' } },
         result.sawRateLimit ? 429 : 502,
-        origin
+        origin,
+        sessHeader
       );
     }
 
