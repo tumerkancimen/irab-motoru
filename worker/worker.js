@@ -1,6 +1,7 @@
 // İ'râb Motoru için Cloudflare Worker vekili.
 // Gemini anahtarı ve Turnstile gizli anahtarı burada (Secret olarak) saklanır; ziyaretçi anahtar girmez.
 // Gerekli Secrets: TURNSTILE_SECRET, GEMINI_API_KEY (isteğe bağlı olarak yalnızca AI binding ile de çalışır)
+// İsteğe bağlı: SESSION_SECRET (oturum imzası için ayrı anahtar, en az 16 karakter), LEGACY_PROMPT=0 (eski 'prompt' istemlerini kapatır)
 // Bindings:
 //  - RATE_LIMITER (Workers Rate Limiting): IP başına istek sınırı; yoksa isolate içi yedek sınır çalışır.
 //  - IRAB_CACHE (Workers KV): Başarılı çözümleri önbelleğe alır + hata veren Gemini modelleri için kısa soğuma (circuit breaker) tutar.
@@ -62,6 +63,40 @@ const WORKERS_AI_MODELS = [
     }
   }
 ];
+
+
+/* ---------- Sunucu tarafında istem kurulumu ----------
+ * Ziyaretçi yalnızca Arapça metni (text) ve arayüz dilini (lang) gönderir; Gemini'ye giden istem burada kurulur.
+ * Böylece Turnstile'dan geçen biri Worker'ı genel amaçlı bir Gemini vekili olarak kullanamaz.
+ * Şablonlar index.html içindeki PROMPT / buildPrompt ile birebir aynıdır; biri değişirse öteki de güncellenmelidir. */
+const MAX_TEXT_CHARS = 1200;
+const LANG_NAMES = {
+  "tr": "Turkish (Türkçe)",
+  "en": "English (English)",
+  "ar": "Arabic (العربية)",
+  "fa": "Persian (فارسی)",
+  "de": "German (Deutsch)",
+  "it": "Italian (Italiano)",
+  "fr": "French (Français)",
+  "ru": "Russian (Русский)",
+  "uz": "Uzbek (Oʻzbekcha)",
+  "nl": "Dutch (Nederlands)",
+  "es": "Spanish (Español)",
+  "fi": "Finnish (Suomi)",
+  "da": "Danish (Dansk)",
+  "hi": "Hindi (हिन्दी)",
+  "zh": "Chinese (中文)",
+  "ja": "Japanese (日本語)",
+  "ko": "Korean (한국어)",
+  "pt": "Portuguese (Português)"
+};
+const PROMPT_TR = "Sen klasik Arap dili (sarf, nahiv, belâgat) alanında titiz bir analiz motorusun. Aşağıdaki Arapça metni çözümle ve YALNIZCA geçerli JSON döndür (kod bloğu, giriş veya açıklama yazma).\nKURALLAR:\n1. Metinde hareke yoksa en olası harekeyi ekle, harekeEklendi:true yaz, ihtimalleri uyarilar ve vecihler içinde belirt.\n2. Her kelimenin \"parcalar\" dizisi, birleştirildiğinde \"yuzey\" ile harf ve hareke olarak birebir aynı olmalı (فَ + أَسْقَيْ + نَا ...). Önek, kök kısmı ve bitişik zamirleri ayrı parça yap.\n3. Kaynak, kitap adı, sûre-âyet numarası, hadis kaynağı veya şiir nisbeti UYDURMA. Metnin bir âyet, hadis veya şiir olabileceğini düşünsen bile yalnızca uyarilar içinde \"olabilir, doğrulanmadı\" de.\n4. Emin olmadığın veya âlimler arasında ihtilaf bulunan yerde guven alanına \"tartismali\" ya da \"emin_degilim\" yaz; alternatif i'râb ihtimali varsa vecihler dizisine ekle.\n5. Belâgatta zorlama yapma: her tespit için delil alanına metinden kelimeyi yaz. Belâgat unsuru yoksa ilgili diziyi boş bırak ve ozet_tr içinde bunu söyle. meani: haber/inşâ, tekit, takdîm-te'hîr, hazf, kasr, fasl-vasl, icâz-ıtnâb vb. beyan: teşbih, istiâre, mecâz, kinâye. bedî': cinâs, tıbâk, mukâbele, seci', iktibâs vb.\n6. Açıklamalar Türkçe, terimler Arapça yazılışı ile birlikte. ÇOK KISA yaz: her açıklama en çok 1 cümle; es_anlamlilar, zit, ilgili, meani, beyan, bedi, vecihler en çok 3 öğe; cumle_ogeleri en çok 6 temel öge. Boş alanı \"\" bırak. Hızlı yanıt ver.\n7. En çok 18 kelime işle; fazlası varsa uyarilar içinde belirt.\n8. Cümle düzeyindeki nahiv ilişkilerini cumle_ogeleri dizisine ve ilgili kelimenin irab_ar / nahiv_tr alanlarına yaz.\n9. كُمُو / فَأَسْقَيْنَاكُمُوهُ benzeri yapılarda ك zamirini ayrı çözümle: \"الكاف ضمير متصل مبني على الضم في محل نصب مفعول به أول، والميم علامة الجمع، والواو حرف إشباع\". Kur'ân âyetlerinde Allah'a nispet edilen \"نا\" zamiri (ör. Hicr 15/22) için kesin olarak تعظيم bildirir de, \"emin_degilim\" veya \"ihtimal\" deme.\n\nÇIKTI ŞEMASI (bu anahtarlarla):\n{\"harekeEklendi\":false,\"ozet_tr\":\"\",\"ceviri_tr\":\"\",\"cumle_turu\":\"\",\"cumle_ogeleri\":[{\"oge\":\"Fiil|Fâil|Mübtedâ|Haber|Mef'ûl|Car-Mecrur|Mudâf\",\"metin\":\"\",\"aciklama\":\"\"}],\"vecihler\":[{\"kelime\":\"\",\"vecih_tr\":\"\",\"guven\":\"tartismali|emin_degilim\"}],\"kelimeler\":[{\"yuzey\":\"kelime, harekeli\",\"parcalar\":[{\"metin\":\"\",\"etiket_ar\":\"kısa i'rab etiketi, ör. فعل ماض\",\"etiket_tr\":\"kısa Türkçe karşılığı\",\"tur\":\"harf|fiil|isim|zamir|ek\",\"irab_ar\":\"tam i'rab cümlesi Arapça, mahalli dahil\"}],\"kok\":\"س ق ي\",\"vezin\":\"\",\"bab\":\"\",\"tasrif\":\"\",\"kelime_turu\":\"\",\"anlam_kok_tr\":\"\",\"anlam_baglam_tr\":\"\",\"anlam_alani\":\"\",\"es_anlamlilar\":[],\"zit\":[],\"ilgili\":[],\"nahiv_tr\":\"\",\"guven\":\"kesin|tartismali|emin_degilim\",\"not_tr\":\"\"}],\"belagat\":{\"meani\":[{\"baslik\":\"\",\"delil\":\"metinden alıntı\",\"aciklama_tr\":\"\",\"guven\":\"kesin|tartismali|emin_degilim\"}],\"beyan\":[],\"bedi\":[],\"ozet_tr\":\"\"},\"uyarilar\":[]}\n\nMETİN:\n";
+const PROMPT_OTHER = "You are a meticulous classical Arabic linguistics (sarf/morphology, nahw/syntax, balagha/rhetoric) analysis engine. Analyze the Arabic text below and return ONLY valid JSON (no markdown code fence, no intro or extra text).\nOUTPUT LANGUAGE REQUIREMENT: Write EVERY human explanation, translation, grammatical label, sentence type, syntactic note, semantic meaning, semantic field, rhetorical title/explanation, and warning value in **{{LANG}}** — even though the JSON property names end in `_tr` (keep the EXACT JSON keys from the schema!).\nKeep `irab_ar`, `etiket_ar`, `yuzey`, `metin`, `kok`, `vezin`, `tasrif`, `delil`, `es_anlamlilar`, `zit`, `ilgili` in Arabic script.\nRULES:\n1. If the input lacks diacritics (harakat), add the most likely diacritics, set harekeEklendi:true, and mention possibilities in uyarilar/vecihler.\n2. Each word's \"parcalar\" segments joined together MUST match \"yuzey\" letter-for-letter and diacritic-for-diacritic. Split prefixes, stem, and attached pronouns into separate segments.\n3. NEVER fabricate book titles, surah/ayah numbers, hadith sources, or poetry attributions.\n4. For uncertain or debated points, set guven to \"tartismali\" or \"emin_degilim\" and list alternative readings in vecihler.\n5. Do not force rhetorical devices: cite the exact Arabic word in delil; leave empty arrays when none apply.\n6. Keep every explanation in {{LANG}} VERY CONCISE (at most 1 short sentence). Limit lists to at most 3 items (cumle_ogeleri max 6). Leave empty strings as \"\".\n7. Process at most 18 words; note in uyarilar if truncated.\n8. Keep `guven` strictly one of: \"kesin\", \"tartismali\", \"emin_degilim\"; keep `tur` strictly one of: \"harf\", \"fiil\", \"isim\", \"zamir\", \"ek\".\n\nOUTPUT SCHEMA (exact keys):\n{\"harekeEklendi\":false,\"ozet_tr\":\"\",\"ceviri_tr\":\"\",\"cumle_turu\":\"\",\"cumle_ogeleri\":[{\"oge\":\"Fiil|Fâil|Mübtedâ|Haber|Mef'ûl|Car-Mecrur|Mudâf\",\"metin\":\"\",\"aciklama\":\"\"}],\"vecihler\":[{\"kelime\":\"\",\"vecih_tr\":\"\",\"guven\":\"tartismali|emin_degilim\"}],\"kelimeler\":[{\"yuzey\":\"kelime, harekeli\",\"parcalar\":[{\"metin\":\"\",\"etiket_ar\":\"kısa i'rab etiketi, ör. فعل ماض\",\"etiket_tr\":\"kısa Türkçe karşılığı\",\"tur\":\"harf|fiil|isim|zamir|ek\",\"irab_ar\":\"tam i'rab cümlesi Arapça, mahalli dahil\"}],\"kok\":\"س ق ي\",\"vezin\":\"\",\"bab\":\"\",\"tasrif\":\"\",\"kelime_turu\":\"\",\"anlam_kok_tr\":\"\",\"anlam_baglam_tr\":\"\",\"anlam_alani\":\"\",\"es_anlamlilar\":[],\"zit\":[],\"ilgili\":[],\"nahiv_tr\":\"\",\"guven\":\"kesin|tartismali|emin_degilim\",\"not_tr\":\"\"}],\"belagat\":{\"meani\":[{\"baslik\":\"\",\"delil\":\"metinden alıntı\",\"aciklama_tr\":\"\",\"guven\":\"kesin|tartismali|emin_degilim\"}],\"beyan\":[],\"bedi\":[],\"ozet_tr\":\"\"},\"uyarilar\":[]}\n\nARABIC TEXT:\n{{INPUT}}";
+
+function buildServerPrompt(text, lang) {
+  if (!lang || lang === 'tr' || !LANG_NAMES[lang]) return PROMPT_TR + text;
+  return PROMPT_OTHER.split('{{LANG}}').join(LANG_NAMES[lang]).replace('{{INPUT}}', () => text);
+}
 
 const MAX_PROMPT_CHARS = 8000;
 const MAX_BODY_BYTES = 24000;
@@ -144,6 +179,10 @@ function cors(origin) {
 
 /* Oturum başında bir kez Turnstile doğrulaması: 6 saat geçerli HMAC-SHA256 imzalı oturum token'ı */
 const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
+// Oturum imzası için ayrı bir secret (SESSION_SECRET) tanımlıysa o kullanılır; yoksa eski davranış (TURNSTILE_SECRET).
+function sessionSecret(env) {
+  return (typeof env.SESSION_SECRET === 'string' && env.SESSION_SECRET.length >= 16) ? env.SESSION_SECRET : env.TURNSTILE_SECRET;
+}
 async function signSessionToken(clientIp, secret) {
   const exp = Date.now() + SESSION_TTL_MS;
   const ipHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clientIp + ':' + secret));
@@ -431,13 +470,13 @@ export default {
     let issuedSession = '';
     let humanOk = false;
     if (sessionToken) {
-      humanOk = await verifySessionToken(sessionToken, clientIp, env.TURNSTILE_SECRET);
+      humanOk = await verifySessionToken(sessionToken, clientIp, sessionSecret(env));
       if (humanOk) issuedSession = sessionToken;
     }
     if (!humanOk) {
       humanOk = await verifyTurnstile(tsToken, clientIp, env);
       if (humanOk) {
-        issuedSession = await signSessionToken(clientIp, env.TURNSTILE_SECRET);
+        issuedSession = await signSessionToken(clientIp, sessionSecret(env));
       }
     }
     if (!humanOk) {
@@ -452,9 +491,22 @@ export default {
     // Turnstile bu istekte harcandıysa, analiz hata verse bile oturum token'ı istemciye geri döner.
     const sessHeader = issuedSession ? { 'x-irab-session': issuedSession } : {};
 
-    const prompt = typeof body.prompt === 'string' ? body.prompt : '';
-    if (!prompt || prompt.length > MAX_PROMPT_CHARS) {
-      return json({ error: { message: 'Metin boş ya da çok uzun.' } }, 400, origin, sessHeader);
+    // Yeni istemci yalnızca { text, lang } gönderir ve istem burada kurulur.
+    // Eski istemciler tam istemi 'prompt' olarak gönderiyordu; LEGACY_PROMPT=0 verilince bu yol kapanır.
+    let prompt = '';
+    if (typeof body.text === 'string') {
+      const text = body.text.trim();
+      if (!text || text.length > MAX_TEXT_CHARS || !/[\u0600-\u06FF]/.test(text)) {
+        return json({ error: { message: 'Metin boş, çok uzun ya da Arapça değil.' } }, 400, origin, sessHeader);
+      }
+      prompt = buildServerPrompt(text, typeof body.lang === 'string' ? body.lang : 'tr');
+    } else if (env.LEGACY_PROMPT !== '0') {
+      prompt = typeof body.prompt === 'string' ? body.prompt : '';
+      if (!prompt || prompt.length > MAX_PROMPT_CHARS) {
+        return json({ error: { message: 'Metin boş ya da çok uzun.' } }, 400, origin, sessHeader);
+      }
+    } else {
+      return json({ error: { message: 'Geçersiz istek.' } }, 400, origin, sessHeader);
     }
 
     const tier = body.tier === 'complex' && env.ALLOW_COMPLEX === '1'

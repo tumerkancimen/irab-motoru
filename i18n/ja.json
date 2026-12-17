@@ -19,7 +19,7 @@
   "btnStop": "停止",
   "btnListen": "聴く",
   "btnListenAria": "アラビア語テキストを音声で聴く",
-  "speedLabel": "速度：",
+  "speedLabel": "解析：",
   "speedQuick": "高速",
   "speedDefault": "バランス",
   "speedComplex": "詳細（低速）",

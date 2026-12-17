@@ -19,7 +19,7 @@
   "btnStop": "중지",
   "btnListen": "듣기",
   "btnListenAria": "아랍어 텍스트 음성으로 듣기",
-  "speedLabel": "속도:",
+  "speedLabel": "분석:",
   "speedQuick": "빠름",
   "speedDefault": "균형",
   "speedComplex": "상세 (느림)",

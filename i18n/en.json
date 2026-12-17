@@ -19,7 +19,7 @@
   "btnStop": "Stop",
   "btnListen": "Listen",
   "btnListenAria": "Listen to the Arabic text",
-  "speedLabel": "Speed:",
+  "speedLabel": "Analysis:",
   "speedQuick": "Fast",
   "speedDefault": "Balanced",
   "speedComplex": "Detailed (slower)",

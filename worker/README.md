@@ -13,6 +13,8 @@ Ziyaretçi anahtarı girmezse çözümleme bu worker üzerinden 3 katmanlı ücr
   - `IRAB_CACHE` (KV Namespace — `irab-motoru-cache`).
   - `AI` (Workers AI binding).
 - **Turnstile doğrulaması:** Worker her istekte `https://challenges.cloudflare.com/turnstile/v0/siteverify` üzerinden `success === true`, `action === "irab_analyze"` ve üretim alan adı (`tumerkancimen.com`, `www.tumerkancimen.com`, `tumerkancimen.github.io`) kontrolü yapar.
+- **İstem sunucuda kurulur:** İstemci yalnızca `text` (Arapça metin) ve `lang` gönderir; Gemini'ye giden istem Worker'da kurulur (şablonlar `index.html`'deki `PROMPT`/`buildPrompt` ile aynı tutulmalı). Güncellenmemiş eski istemciler için tam `prompt` kabul edilmeye devam eder; sayfa güncellendikten sonra `LEGACY_PROMPT=0` verilirse bu yol kapanır ve Worker keyfi istemleri Gemini'ye taşıyamaz.
+- **Ayrı oturum anahtarı (isteğe bağlı):** `SESSION_SECRET` (en az 16 karakter) tanımlanırsa oturum token'ı onunla imzalanır; yoksa `TURNSTILE_SECRET` kullanılır. Değiştirmek açık oturumları geçersiz kılar (istemci otomatik yeniden doğrular).
 - **Değişken (isteğe bağlı):** `ALLOW_COMPLEX=1` pahalı `gemini-3.1-pro-preview` seviyesini açar. Varsayılan kapalıdır; kapalıyken `tier: "complex"` istekleri `default` zincirine düşer.
 
 ## Not
