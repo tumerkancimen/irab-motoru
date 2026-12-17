@@ -19,3 +19,7 @@ Ziyaretçi anahtarı girmezse çözümleme bu worker üzerinden 3 katmanlı ücr
 
 ## Not
 `Origin` denetimi yalnızca tarayıcıları kısıtlar, tarayıcı dışı istemciler bu başlığı taklit edebilir. Gerçek koruma Turnstile + hız sınırıdır.
+
+## Yükleme
+
+`worker/wrangler.toml`, Cloudflare'daki mevcut binding'lerle (AI, IRAB_CACHE, RATE_LIMITER) birebir aynıdır; bu yüzden `cd worker && npx wrangler deploy` binding'leri silmeden yükler. Secret'lar (TURNSTILE_SECRET, GEMINI_API_KEY, isteğe bağlı SESSION_SECRET) dosyada tutulmaz; `wrangler secret put` ile ya da panelden ayarlanır ve yüklemede korunur.

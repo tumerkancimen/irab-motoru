@@ -1,0 +1,16 @@
+name = "irab-motoru"
+main = "worker.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "IRAB_CACHE"
+id = "182aa0203e9d4e1b8b79ea7e3f30ac4d"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 12, period = 60 }
