@@ -124,14 +124,9 @@
   }
 
   function getRate() {
-    try {
-      const r = parseFloat(localStorage.getItem(RATE_KEY) || '0.86');
-      return isFinite(r) && r >= 0.6 && r <= 1.25 ? r : 0.86;
-    } catch (_) { return 0.86; }
+    return 1.0;
   }
-  function setRate(r) {
-    try { localStorage.setItem(RATE_KEY, String(r)); } catch (_) {}
-  }
+  function setRate() {}
 
   function pickBestVoice(preferDialect) {
     const arList = getArabicVoices(preferDialect);
@@ -214,7 +209,7 @@
       if (fn) {
         try {
           const a = new Audio(audioBase + fn);
-          a.playbackRate = Math.max(0.7, Math.min(1.25, rate / 0.86));
+          a.playbackRate = 1.0;
           activeAudio = a;
           a.onplay = () => {
             if (myToken === speakToken && opts.onStart) opts.onStart({ name: 'Neural MP3' });
@@ -305,24 +300,11 @@
     }, 60);
   }
 
-  /* Sade Ses Hızı Çubuğu: Yalnızca hoparlör ikonu ve hız seçimi */
+  /* Hız ayarı kapalı — seslendirme normal hızda sabit çalışır */
   function mountVoiceBar(el) {
     if (!el) return;
-    const render = () => {
-      const rate = getRate();
-      el.innerHTML =
-        '<div class="aibic-tts-bar">' +
-          '<span class="aibic-tts-ico" aria-hidden="true">' + ICON_SPEAKER + '</span>' +
-          '<select class="inp aibic-tts-rate" data-tts-rate aria-label="Okuma hızı">' +
-            '<option value="0.72"' + (rate <= 0.76 ? ' selected' : '') + '>0.85× Yavaş</option>' +
-            '<option value="0.86"' + (rate > 0.76 && rate <= 0.92 ? ' selected' : '') + '>1.0× Normal</option>' +
-            '<option value="1.0"' + (rate > 0.92 ? ' selected' : '') + '>1.15× Hızlı</option>' +
-          '</select>' +
-        '</div>';
-      const rs = el.querySelector('[data-tts-rate]');
-      if (rs) rs.onchange = () => { setRate(parseFloat(rs.value)); };
-    };
-    render();
+    el.innerHTML = '';
+    el.hidden = true;
   }
 
   function isMuted() { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (_) { return false; } }
