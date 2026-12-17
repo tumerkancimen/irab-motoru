@@ -106,6 +106,8 @@ const COOLDOWN_429_SEC = 600;                   // Kota dolan model 10 dk atlan�
 const COOLDOWN_5XX_SEC = 90;                    // Yoğun/zaman aşımı veren model 90 sn atlanır
 const GEMINI_PER_MODEL_TIMEOUT_MS = 7500;       // Tek Gemini denemesi en çok 7.5 sn
 const GEMINI_TOTAL_BUDGET_MS = 11000;           // Gemini için toplam üst bütçe 11 sn
+const WORKERS_AI_TOTAL_BUDGET_MS = 24000;       // Workers AI yedeği için toplam üst bütçe (istemci 45 sn'de vazgeçer; ona varmadan net hata dönülür)
+const WORKERS_AI_MIN_SLICE_MS = 6000;           // Kalan süre bunun altındaysa sıradaki Workers AI modeli denenmez
 const GEMINI_MAX_ATTEMPTS = 2;                  // Tek istekte en çok 2 aktif Gemini modeli denenir
 
 // Yedek sınırlayıcı: RATE_LIMITER bağlantısı tanımlı değilse isolate başına IP'den dakikada en çok 12 istek.
@@ -381,15 +383,25 @@ async function tryWorkersAiChain(prompt, aiBinding) {
     return { ok: false };
   }
 
+  const startedAt = Date.now();
+  let timedOut = false;
   for (const spec of WORKERS_AI_MODELS) {
+    const remaining = WORKERS_AI_TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if (remaining < WORKERS_AI_MIN_SLICE_MS) break;
+    let timer;
     try {
-      const res = await aiBinding.run(spec.id, {
-        messages: [
-          { role: 'system', content: WORKERS_AI_SYSTEM },
-          { role: 'user', content: prompt }
-        ],
-        ...spec.opts
-      });
+      // Workers AI çağrısı kendiliğinden zaman aşımına uğramaz; takılırsa tüm istek 45 sn'lik istemci sınırına dayanırdı.
+      const res = await Promise.race([
+        aiBinding.run(spec.id, {
+          messages: [
+            { role: 'system', content: WORKERS_AI_SYSTEM },
+            { role: 'user', content: prompt }
+          ],
+          ...spec.opts
+        }),
+        new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('workers_ai_timeout')), remaining); })
+      ]);
+      clearTimeout(timer);
 
       let text = '';
       let finishReason = 'STOP';
@@ -428,6 +440,8 @@ async function tryWorkersAiChain(prompt, aiBinding) {
         cacheable: true
       };
     } catch (err) {
+      clearTimeout(timer);
+      if (err && err.message === 'workers_ai_timeout') timedOut = true;
       console.error(JSON.stringify({
         event: 'workers_ai_failed',
         model: spec.id,
@@ -436,7 +450,7 @@ async function tryWorkersAiChain(prompt, aiBinding) {
     }
   }
 
-  return { ok: false };
+  return { ok: false, timedOut };
 }
 
 export default {
@@ -551,9 +565,14 @@ export default {
       const aiRes = await tryWorkersAiChain(prompt, env.AI);
       if (aiRes.ok) {
         result = aiRes;
+      } else if (aiRes.timedOut) {
+        result.timedOut = true;
       }
     }
 
+    if (!result.ok && result.timedOut) {
+      return json({ error: { code: 'upstream_timeout', message: 'Çözümleme servisi yanıt vermedi (yoğunluk). Birkaç saniye sonra tekrar dene.' } }, 504, origin, sessHeader);
+    }
     if (!result.ok) {
       return json(
         { error: { message: 'Çözümleme servisi şu an yoğun (' + (result.sawRateLimit ? 429 : result.lastStatus) + ').' } },
