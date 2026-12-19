@@ -1017,31 +1017,12 @@ function normalize(d, input){
   d.cumle_ogeleri = arr(d.cumle_ogeleri);
   d.vecihler = arr(d.vecihler);
   d.kelimeler = arr(d.kelimeler).map(function(w){
-    w.parcalar = arr(w.parcalar).map(function(p){
-      if(p && typeof p.irab_ar === 'string' && /كم\s*:?\s*ضمير متصل مبني على الضم/.test(p.irab_ar)){
-        p.irab_ar = 'الكاف ضمير متصل مبني على الضم في محل نصب مفعول به أول، والميم علامة الجمع، والواو حرف إشباع';
-      }
-      return p;
-    });
+    w.parcalar = arr(w.parcalar);
     if(!w.parcalar.length) w.parcalar = [{metin:w.yuzey||'',etiket_ar:'',etiket_tr:'',tur:'',irab_ar:''}];
     var joined = w.parcalar.map(function(p){return p.metin||''}).join('');
     if(strip(joined)!==strip(w.yuzey)) d.uyarilar.push('"'+w.yuzey+'" kelimesinin parçalara bölünmesi yüzey yazılışla birebir uyuşmuyor; parçaları kontrol et.');
     return w;
   });
-  var plainIn = String(input||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
-  if(plainIn.indexOf('فأسقيناكموه') >= 0 && d.belagat && Array.isArray(d.belagat.meani)){
-    d.belagat.meani = d.belagat.meani.map(function(m){
-      if(m && (/azamet ihtimali|ihtimal/i.test(m.baslik||'') || m.delil === 'نا' || m.delil === 'نَا')){
-        return {
-          baslik: "تَعْظِيم ('نا' zamiriyle yüceltme)",
-          delil: 'نَا',
-          aciklama_tr: "Allah’a nispette kullanılan 'نَا' zamiri kesin olarak تَعْظِيم bildirir.",
-          guven: 'kesin'
-        };
-      }
-      return m;
-    });
-  }
   return d;
 }
 
