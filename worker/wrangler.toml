@@ -14,3 +14,6 @@ id = "182aa0203e9d4e1b8b79ea7e3f30ac4d"
 name = "RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 12, period = 60 }
+
+[vars]
+LEGACY_PROMPT = "0"
