@@ -25,4 +25,4 @@ Sayfa statiktir. Analiz varsayılan olarak Gemini ile, `worker/` klasöründeki 
 
 ## Lisans
 
-MIT
+Tüm hakları saklıdır. Kaynak gösterilerek alıntı yapılabilir; toplu kopyalama ve yeniden yayımlama yazılı izne tabidir. Ayrıntı için `LICENSE`.
