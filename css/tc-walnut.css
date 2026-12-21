@@ -1,5 +1,6 @@
 /* Tümerkan Çimen tasarım sistemi — walnut teması (koyu ceviz-kehribar).
-   index.html'deki yeşil-altın değişkenlerini ana sitenin paletiyle değiştirir; açık/koyu ayrımı yok. */
+   Tüm Aibic araçları (Belâgat, Lehçe, Harita, YDS Arapça, İ'râb Motoru) için kanonik tek kaynak.
+   Açık/koyu ayrımı yok; tek koyu ceviz-kehribar tema. */
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(../fonts/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:'EB Garamond';font-weight:400 800;font-display:swap;src:url(../fonts/eb-garamond-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
@@ -8,16 +9,24 @@
 
 html:root:root:root{
   color-scheme:dark;
-  --bg:#0C0906;--paper:#17100B;--ink:#F8F2E8;--muted:rgba(248,242,232,.80);--line:rgba(243,233,219,.13);
+  --bg:#0C0906;--paper:#17100B;--surface:#17100B;--surface-hover:rgba(243,233,219,.065);--panel-bg:#17100B;
+  --ink:#F8F2E8;--ink-soft:rgba(248,242,232,.92);--ink-muted:rgba(248,242,232,.80);--muted:rgba(248,242,232,.80);
+  --line:rgba(243,233,219,.13);--border:rgba(243,233,219,.13);--border-strong:rgba(243,233,219,.24);--border-gold:rgba(227,161,91,.45);
   --accent:#E3A15B;--accent-2:#F2C083;--accent-soft:rgba(227,161,91,.14);--on-accent:#1A1008;
-  --gold:#E3A15B;--gold-bright:#F2C083;--gold-soft:rgba(227,161,91,.13);
+  --gold:#E3A15B;--amber:#E3A15B;--gold-bright:#F2C083;--gold-soft:rgba(227,161,91,.13);
+  --emerald:#7FCB95;--emerald-soft:rgba(127,203,149,.14);
   --ok:#7FCB95;--ok-soft:rgba(127,203,149,.14);--bad:#F08A7E;--bad-soft:rgba(240,138,126,.14);
   --bar-bg:#090604;--bar-ink:#F8F2E8;--hero-ink:#F8F2E8;--hero-muted:rgba(248,242,232,.86);--hero-gold:#F2C083;
   --p0:#8fb8f5;--p1:#ebb178;--p2:#72d9a8;--p3:#e6c86e;--p4:#f29883;--p5:#b5a7f2;
-  --shadow:0 24px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,238,216,.07);
-  --serif:'EB Garamond',Georgia,serif;
-  --ui:'Hanken Grotesk',system-ui,-apple-system,sans-serif;
-  --sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;
+  --shadow:0 24px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,238,216,.07);--shadow-glass:var(--shadow);
+  --serif:'EB Garamond',Georgia,serif;--font-display:'EB Garamond',Georgia,serif;
+  --ui:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;
+  /* Harita */
+  --poet:#F2C083;--poet-glow:rgba(242,192,131,.36);--scholar:#72d9a8;--scholar-glow:rgba(114,217,168,.32);
+  --sea:#0a0705;--land:#1e150e;--land-stroke:rgba(242,192,131,.24);
+}
+html[lang="fa"]:root:root:root,:root[data-lang="fa"]:root:root:root{
+  --ui:"Vazirmatn","Noto Naskh Arabic",system-ui,sans-serif;--sans:"Vazirmatn","Noto Naskh Arabic",system-ui,sans-serif;--serif:"Vazirmatn","Amiri",Georgia,serif;
 }
 body{background:radial-gradient(1200px 600px at 20% -10%,rgba(227,161,91,.10),transparent 60%),var(--bg)}
 /* Tek tema olduğu için açık/koyu düğmesi gizli */

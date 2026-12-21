@@ -18,14 +18,40 @@
 <meta property="og:image:alt" content="Aibic İ&#x27;râb Motoru — Arapça Sarf, Nahiv ve Belâgat Çözümleyici">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#090604">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="İ'râb Motoru">
 <link rel="preload" href="fonts/source-sans-3-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://challenges.cloudflare.com https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://challenges.cloudflare.com https://generativelanguage.googleapis.com https://api.anthropic.com https://tumerkancimen.goatcounter.com https://uozgyrfdvfwffpwbgpbz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="css/fonts.css">
-<script>(function(){try{var t=localStorage.getItem('aibic-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": "https://tumerkancimen.com/irab-motoru/#app",
+  "name": "Aibic İ'râb Motoru",
+  "url": "https://tumerkancimen.com/irab-motoru/",
+  "description": "Arapça kelime veya cümleyi i'râb, morfoloji, semantik ve belâgat yönünden çözümleyen ücretsiz Aibic web aracı.",
+  "inLanguage": ["tr", "ar", "en"],
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+  "author": {
+    "@type": "Person",
+    "@id": "https://tumerkancimen.com/#person",
+    "name": "Cevdet Tümerkan Çimen",
+    "url": "https://tumerkancimen.com/"
+  }
+}
+</script>
+<script>(function(){try{document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
 <style>
 /* Aibic İ'râb Motoru — Birleşik Yeşil-Altın Marka Sistemi (Aibic YDS Arapça ile birebir uyumlu) */
 :root{
@@ -235,12 +261,20 @@ footer a:hover{text-decoration:underline}
   .aibic-bnav button.on{color:var(--accent);background:none}
 }
 
+/* Favoriler */
+.hist-section + .hist-section{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.fav-item{display:inline-flex;align-items:center;border:1px solid rgba(227,161,91,.45);border-radius:999px;background:var(--gold-soft);overflow:hidden;max-width:100%}
+.fav-item .chip.fav{border:0;background:transparent;color:var(--gold-bright);padding-inline-end:6px;border-radius:0}
+.fav-item .fav-x{min-height:30px;padding:0 9px 0 4px;border:0;background:transparent;color:var(--muted);font-size:.95rem;cursor:pointer;line-height:1}
+.fav-item .fav-x:hover{color:var(--bad)}
+#favBtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-bright)}
+.sync-row{display:flex;justify-content:flex-end;margin-top:8px}
 /* Klavye kullanıcıları için içeriğe atlama bağlantısı */
 .skip-link{position:fixed;top:12px;inset-inline-start:12px;z-index:10000;padding:12px 20px;border-radius:999px;background:var(--gold,var(--accent,#d8b15f));color:#0c0906;font:600 14px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;transform:translateY(-200%)}
 .skip-link:focus-visible{transform:none;outline:2px solid #fff;outline-offset:2px}
 main:focus{outline:none}
 </style>
-<link rel="stylesheet" href="css/tc-walnut.css">
+<link rel="stylesheet" href="css/tc-walnut.css?v=20261237">
 </head>
 <body>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
@@ -294,6 +328,7 @@ main:focus{outline:none}
     </div>
     <div id="tsWrap" class="ts-wrap"><div id="irabTurnstile"></div></div>
     <div id="histWrap" class="hist-bar" hidden></div>
+    <div id="irabSyncBadge" class="sync-row"></div>
     <details class="key" id="keybox">
       <summary data-i18n="keySummary">Analiz motoru ayarı (isteğe bağlı API anahtarı)</summary>
       <p data-i18n="keyNote">Anahtar girmezsen analiz, sayfa sahibinin ücretsiz Gemini hesabı üzerinden çalışır; günlük sınır herkesle ortaktır ve dolarsa hata görürsün. Sınırsız kullanmak için kendi anahtarını girebilirsin: anahtar yalnızca bu tarayıcıda (localStorage) saklanır, sayfa sahibine gönderilmez, doğrudan seçtiğin sağlayıcıya gider. Gönderdiğin metin, ücretsiz Gemini katmanında Google tarafından ürün geliştirmede kullanılabilir.</p>
@@ -323,6 +358,7 @@ main:focus{outline:none}
 <script src="aibic-data.js?v=20261230"></script>
 <script src="aibic-ui.js?v=20261230"></script>
 <script src="aibic-tts.js?v=20261231"></script>
+<script src="aibic-sync.js?v=20261237"></script>
 <script src="i18n-core.js?v=20261227"></script>
 <script>
 /* ---------- 17 Dil Desteği ---------- */
@@ -373,6 +409,13 @@ var UI_TR = {
   confUnsure: "Emin değilim",
   histTitle: "Son analizler (anında açılır):",
   histClear: "Temizle",
+  favTitle: "Favoriler (bulutla eşitlenir):",
+  btnFav: "Favorilere ekle",
+  btnFavSaved: "Favorilerde",
+  favAdded: "Favorilere eklendi.",
+  favRemoved: "Favorilerden çıkarıldı.",
+  syncStatus: "Eşitlendi",
+  syncSignIn: "Bulut eşitleme için giriş yap →",
   ttsUnsupported: "Bu tarayıcı sesli okumayı desteklemiyor.",
   ttsNoArabic: "Cihazda Arapça ses paketi bulunamadı.",
   ttsFailed: "Sesli okuma başlatılamadı.",
@@ -652,8 +695,9 @@ function pill(g){
 function row(k,v,ar){ if(!v||(Array.isArray(v)&&!v.length)) return ''; var val=Array.isArray(v)?v.join('، '):v; return '<tr><th>'+esc(k)+'</th><td'+(ar?' class="ar"':'')+'>'+esc(val)+'</td></tr>'; }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){ return null; } }
 
-/* ---------- Geçmiş (localStorage, son 15 analiz) ---------- */
+/* ---------- Geçmiş & Favoriler (localStorage + bulut eco_irab eşitlemesi) ---------- */
 var HIST_KEY = 'irab_history_v1';
+var FAV_KEY = 'irab_favorites_v1';
 function loadHist(){
   try{ var h = JSON.parse(store(HIST_KEY)||'[]'); return Array.isArray(h)?h:[]; }catch(_){ return []; }
 }
@@ -664,16 +708,97 @@ function saveHistItem(input, data){
   try{ store(HIST_KEY, JSON.stringify(h)); }catch(_){}
   renderHist();
 }
+function loadFavs(){
+  try{ var f = JSON.parse(store(FAV_KEY)||'[]'); return Array.isArray(f)?f:[]; }catch(_){ return []; }
+}
+function saveFavs(list){
+  var trimmed = (Array.isArray(list)?list:[]).filter(function(x){ return x && x.q; }).slice(0, 50);
+  try{ store(FAV_KEY, JSON.stringify(trimmed)); }catch(_){}
+  renderHist();
+  scheduleIrabSync();
+}
+function isFav(q){
+  if(!q) return false;
+  return loadFavs().some(function(x){ return x && x.q === q; });
+}
+function toggleFav(input, data){
+  if(!input) return false;
+  var list = loadFavs();
+  var idx = list.findIndex(function(x){ return x && x.q === input; });
+  if(idx >= 0){
+    list.splice(idx, 1);
+    saveFavs(list);
+    return false;
+  }
+  list.unshift({ q: input, d: data, at: Date.now() });
+  saveFavs(list);
+  return true;
+}
+function mergeIrabFavs(localVal, remoteVal){
+  var lArr = (localVal && Array.isArray(localVal.favs)) ? localVal.favs : [];
+  var rArr = (remoteVal && Array.isArray(remoteVal.favs)) ? remoteVal.favs : [];
+  var map = new Map();
+  lArr.concat(rArr).forEach(function(it){
+    if(!it || !it.q) return;
+    var prev = map.get(it.q);
+    if(!prev || (Number(it.at)||0) >= (Number(prev.at)||0)) map.set(it.q, it);
+  });
+  var merged = Array.from(map.values()).sort(function(a, b){ return (Number(b.at)||0) - (Number(a.at)||0); }).slice(0, 50);
+  return { favs: merged };
+}
+var irabSyncBadgeCtrl = null;
+function syncIrabFavs(){
+  if(!window.AIBIC_SYNC) return Promise.resolve({ status: 'unavailable' });
+  return window.AIBIC_SYNC.syncNamespace(
+    'eco_irab',
+    function(){ return { favs: loadFavs() }; },
+    mergeIrabFavs,
+    function(merged){
+      try{ store(FAV_KEY, JSON.stringify((merged && Array.isArray(merged.favs)) ? merged.favs : [])); }catch(_){}
+      renderHist();
+      render();
+    }
+  ).then(function(res){
+    if(irabSyncBadgeCtrl && irabSyncBadgeCtrl.update){
+      irabSyncBadgeCtrl.update(res && res.status === 'error' ? 'error' : 'synced');
+    }
+    return res;
+  });
+}
+function scheduleIrabSync(){
+  if(!window.AIBIC_SYNC) return;
+  window.AIBIC_SYNC.scheduleSync(
+    'eco_irab',
+    function(){ return { favs: loadFavs() }; },
+    mergeIrabFavs,
+    function(merged){
+      try{ store(FAV_KEY, JSON.stringify((merged && Array.isArray(merged.favs)) ? merged.favs : [])); }catch(_){}
+      renderHist();
+    },
+    1800
+  );
+}
 function renderHist(){
   var wrap = $('histWrap');
   if(!wrap) return;
+  var favs = loadFavs();
   var h = loadHist();
-  if(!h.length){ wrap.hidden = true; wrap.innerHTML = ''; return; }
+  if(!favs.length && !h.length){ wrap.hidden = true; wrap.innerHTML = ''; return; }
   wrap.hidden = false;
-  wrap.innerHTML = '<div class="hist-head"><span class="meta">'+esc(T('histTitle'))+'</span><button type="button" class="small" id="histClear">'+esc(T('histClear'))+'</button></div>' +
-    '<div class="row" style="margin-top:0">' + h.map(function(x,i){
-      return '<button type="button" class="chip hist" data-hi="'+i+'" title="'+esc(x.q)+'">'+esc(x.q)+'</button>';
-    }).join('') + '</div>';
+  var out = '';
+  if(favs.length){
+    out += '<div class="hist-section"><div class="hist-head"><span class="meta">★ '+esc(T('favTitle'))+'</span></div>' +
+      '<div class="row" style="margin-top:0">' + favs.map(function(x,i){
+        return '<span class="fav-item"><button type="button" class="chip fav" data-fi="'+i+'" title="'+esc(x.q)+'">★ '+esc(x.q)+'</button><button type="button" class="fav-x" data-fx="'+i+'" aria-label="Sil">×</button></span>';
+      }).join('') + '</div></div>';
+  }
+  if(h.length){
+    out += '<div class="hist-section"><div class="hist-head"><span class="meta">'+esc(T('histTitle'))+'</span><button type="button" class="small" id="histClear">'+esc(T('histClear'))+'</button></div>' +
+      '<div class="row" style="margin-top:0">' + h.map(function(x,i){
+        return '<button type="button" class="chip hist" data-hi="'+i+'" title="'+esc(x.q)+'">'+esc(x.q)+'</button>';
+      }).join('') + '</div></div>';
+  }
+  wrap.innerHTML = out;
 }
 
 /* ---------- Sesli okuma (Ortak AIBIC_TTS Fushâ Nöral Altyapısı) ---------- */
@@ -785,7 +910,7 @@ function render(){
        (d.cumle_turu?'<div class="meta">'+esc(d.cumle_turu)+'</div>':'')+
        (d.ozet_tr?'<div class="meta">'+esc(d.ozet_tr)+'</div>':'')+
        (d.demo?'<div class="meta">'+esc(T('demoShown'))+'</div>':'')+
-       '<div class="row"><button type="button" class="small" id="ttsRes">'+esc(T('btnListen'))+'</button><button type="button" class="small" id="dlPng">'+esc(T('btnPng'))+'</button><button type="button" class="small" id="copy">'+esc(T('btnCopyMd'))+'</button><button type="button" class="small" id="share">'+esc(T('btnShare'))+'</button><span class="meta" id="copied"></span></div></div>';
+       '<div class="row"><button type="button" class="small" id="ttsRes">'+esc(T('btnListen'))+'</button><button type="button" class="small" id="favBtn" aria-pressed="'+(isFav(d.girdi)?'true':'false')+'">'+(isFav(d.girdi)?'★ '+esc(T('btnFavSaved')):'☆ '+esc(T('btnFav')))+'</button><button type="button" class="small" id="dlPng">'+esc(T('btnPng'))+'</button><button type="button" class="small" id="copy">'+esc(T('btnCopyMd'))+'</button><button type="button" class="small" id="share">'+esc(T('btnShare'))+'</button><span class="meta" id="copied"></span></div></div>';
   h += '<div class="tabs" role="tablist" aria-label="'+esc(T('tabsAria'))+'">'+getTabs().map(function(t){
     return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+esc(t[1])+'</button>';
   }).join('')+'</div>';
@@ -1321,6 +1446,28 @@ document.querySelectorAll('[data-ex]').forEach(function(b){
 });
 $('histWrap').addEventListener('click', function(e){
   if(e.target.id === 'histClear'){ store(HIST_KEY, null); renderHist(); setStatus(T('stHistCleared')); return; }
+  var fx = e.target.closest('[data-fx]');
+  if(fx){
+    var fList = loadFavs();
+    fList.splice(+fx.getAttribute('data-fx'), 1);
+    saveFavs(fList);
+    render();
+    setStatus(T('favRemoved'));
+    return;
+  }
+  var fi = e.target.closest('[data-fi]');
+  if(fi){
+    var favItem = loadFavs()[+fi.getAttribute('data-fi')];
+    if(!favItem) return;
+    $('inp').value = favItem.q;
+    if(favItem.d){
+      state.data = favItem.d; state.tab = 'irab'; render();
+      setStatus(T('stHistLoaded'));
+    }else if(/[\u0600-\u06FF]/.test(favItem.q)){
+      analyze();
+    }
+    return;
+  }
   var b = e.target.closest('[data-hi]');
   if(!b) return;
   var item = loadHist()[+b.getAttribute('data-hi')];
@@ -1344,6 +1491,15 @@ $('out').addEventListener('click', function(e){
   var m = e.target.closest('[data-mode]');
   if(m){ state.mode = m.getAttribute('data-mode'); store('irab_mode', state.mode); render(); return; }
   if(e.target.closest('#ttsRes')){ speakAr(state.data && state.data.girdi, e.target.closest('#ttsRes')); return; }
+  if(e.target.closest('#favBtn')){
+    if(!state.data || !state.data.girdi) return;
+    var added = toggleFav(state.data.girdi, state.data);
+    render();
+    var msg = added ? T('favAdded') : T('favRemoved');
+    setStatus(msg);
+    if(window.AIBIC_UI && window.AIBIC_UI.toast) window.AIBIC_UI.toast(msg);
+    return;
+  }
   if(e.target.id==='dlPng'){
     var elP = $('copied');
     if(elP) elP.textContent = T('stPngPrep');
@@ -1357,11 +1513,24 @@ $('out').addEventListener('click', function(e){
     }catch(_){ el.textContent=T('stCopyErr'); }
   }
   if(e.target.id==='share'){
-    var u = location.origin + location.pathname + '?q=' + encodeURIComponent((state.data && state.data.girdi) || $('inp').value.trim());
+    var qVal = (state.data && state.data.girdi) || $('inp').value.trim();
+    var u = location.origin + location.pathname + '?q=' + encodeURIComponent(qVal);
     var el2 = $('copied');
-    try{
-      navigator.clipboard.writeText(u).then(function(){ el2.textContent=T('stLinkCopied'); }, function(){ el2.textContent=T('stCopyErr'); });
-    }catch(_){ el2.textContent=T('stCopyErr'); }
+    var copyLink = function(){
+      try{
+        navigator.clipboard.writeText(u).then(function(){
+          el2.textContent=T('stLinkCopied');
+          if(window.AIBIC_UI && window.AIBIC_UI.toast) window.AIBIC_UI.toast(T('stLinkCopied'));
+        }, function(){ el2.textContent=T('stCopyErr'); });
+      }catch(_){ el2.textContent=T('stCopyErr'); }
+    };
+    if(navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+      navigator.share({ title: T('brandTitle') + ': ' + qVal, url: u }).catch(function(err){
+        if(!err || err.name !== 'AbortError') copyLink();
+      });
+    }else{
+      copyLink();
+    }
   }
 });
 
@@ -1422,7 +1591,8 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
     if(!q || !q.trim()) return;
     q = q.trim();
     $('inp').value = q;
-    var cached = loadHist().find(function(x){ return x && x.q === q; });
+    var cachedFav = loadFavs().find(function(x){ return x && x.q === q && x.d; });
+    var cached = cachedFav || loadHist().find(function(x){ return x && x.q === q; });
     if(cached){
       state.data = cached.d; state.tab = 'irab'; render();
       setStatus(T('stLoadedSaved'));
@@ -1432,8 +1602,16 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
   }catch(_){}
 })();
 
-/* Ortak Mobil Menü, Alt Gezinme Çubuğu ve Lucide Dinle ikonu */
+/* Ortak Mobil Menü, Alt Gezinme Çubuğu, Bulut Senkronizasyon ve Lucide Dinle ikonu */
 (function(){
+  if(window.AIBIC_SYNC && $('irabSyncBadge')){
+    irabSyncBadgeCtrl = window.AIBIC_SYNC.mountBadge($('irabSyncBadge'), {
+      signInLabel: T('syncSignIn'),
+      syncedLabel: T('syncStatus'),
+      onSync: syncIrabFavs
+    });
+    if(window.AIBIC_SYNC.getSession()) syncIrabFavs();
+  }
   if(!window.AIBIC_UI) return;
   AIBIC_UI.initHeaderMenu({ current: 'irab' });
   var bnav = AIBIC_UI.initBottomNav([
@@ -1461,7 +1639,13 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
   if(window.AIBIC_TTS && $('irabVoiceBar')) window.AIBIC_TTS.mountVoiceBar($('irabVoiceBar'));
   render();
 })();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onIrabTurnstileLoad&render=explicit" async defer></script>
+<script data-goatcounter="https://tumerkancimen.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
