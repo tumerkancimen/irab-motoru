@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Aibic İ&#x27;râb Motoru — Arapça Sarf, Nahiv ve Belâgat Çözümleyici">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#081a13">
+<meta name="theme-color" content="#090604">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="preload" href="fonts/source-sans-3-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -240,6 +240,7 @@ footer a:hover{text-decoration:underline}
 .skip-link:focus-visible{transform:none;outline:2px solid #fff;outline-offset:2px}
 main:focus{outline:none}
 </style>
+<link rel="stylesheet" href="css/tc-walnut.css">
 </head>
 <body>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
@@ -1096,8 +1097,7 @@ function syncTsVisibility(){
 function renderTurnstileWidget(){
   var host = $('irabTurnstile');
   if(!host || !window.turnstile || tsWidgetId !== null) return;
-  var dark = document.documentElement.dataset.theme === 'dark' ||
-    (!document.documentElement.dataset.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches);
+  var dark = true; // walnut teması tek ve koyu
   tsWidgetId = window.turnstile.render('#irabTurnstile', {
     sitekey: TURNSTILE_SITEKEY,
     action: TURNSTILE_ACTION,
