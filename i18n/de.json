@@ -61,6 +61,7 @@
   "aruzM2": "Zweiter Halbvers (ʿaǧuz), optional",
   "aruzGo": "Metrum bestimmen",
   "aruzIrab": "Iʿrāb dieses Verses analysieren",
+  "aruzNotVerse": "Dieser Text wurde nicht als vollständiger Vers erkannt. Für die Metrik braucht es einen vokalisierten Vers aus zwei Halbversen.",
   "aruzEmpty": "Gib zuerst einen vokalisierten Halbvers ein.",
   "aruzFew": "Dieser Text hat zu wenige Vokalzeichen. Für das Metrum müssen alle Buchstaben vokalisiert sein.",
   "aruzNone": "Dieser Text passt zu keinem der sechzehn Metren gut genug. Prüfe die Vokalzeichen und die Teilung der Halbverse.",

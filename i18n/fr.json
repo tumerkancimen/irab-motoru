@@ -61,6 +61,7 @@
   "aruzM2": "Second hémistiche (ʿajuz), facultatif",
   "aruzGo": "Trouver le mètre",
   "aruzIrab": "Analyser l’iʿrāb de ce vers",
+  "aruzNotVerse": "Ce texte n’a pas été reconnu comme un vers complet. Il faut un vers vocalisé de deux hémistiches.",
   "aruzEmpty": "Saisis d’abord un hémistiche vocalisé.",
   "aruzFew": "Ce texte a trop peu de voyelles. Toutes les lettres doivent être vocalisées pour trouver le mètre.",
   "aruzNone": "Ce texte ne correspond assez bien à aucun des seize mètres. Vérifie les voyelles et la coupure des hémistiches.",

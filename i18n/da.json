@@ -61,6 +61,7 @@
   "aruzM2": "Andet halvvers (ʿajuz), valgfrit",
   "aruzGo": "Find versemålet",
   "aruzIrab": "Analysér versets iʿrāb",
+  "aruzNotVerse": "Teksten blev ikke genkendt som et helt vers. Der kræves et vokaliseret vers med to halvvers.",
   "aruzEmpty": "Skriv først et vokaliseret halvvers.",
   "aruzFew": "Teksten har for få vokaltegn. Alle bogstaver skal være vokaliseret for at finde versemålet.",
   "aruzNone": "Teksten passer ikke godt nok til nogen af de seksten versemål. Tjek vokaltegnene og delingen af halvversene.",

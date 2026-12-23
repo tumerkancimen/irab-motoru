@@ -61,6 +61,7 @@
   "aruzM2": "Toinen puolisäe (ʿajuz), valinnainen",
   "aruzGo": "Selvitä mitta",
   "aruzIrab": "Analysoi säkeen iʿrāb",
+  "aruzNotVerse": "Tekstiä ei tunnistettu kokonaiseksi säkeeksi. Tarvitaan vokalisoitu, kahden puolisäkeen säe.",
   "aruzEmpty": "Kirjoita ensin vokalisoitu puolisäe.",
   "aruzFew": "Tekstissä on liian vähän vokaalimerkkejä. Mitan selvittämiseksi kaikki kirjaimet on vokalisoitava.",
   "aruzNone": "Teksti ei sovi riittävän hyvin mihinkään kuudestatoista mitasta. Tarkista vokaalimerkit ja puolisäkeiden jako.",

@@ -61,6 +61,7 @@
   "aruzM2": "Segundo hemistíquio (ʿajuz), opcional",
   "aruzGo": "Encontrar o metro",
   "aruzIrab": "Analisar o iʿrāb deste verso",
+  "aruzNotVerse": "Este texto não foi reconhecido como um verso completo. É preciso um verso vocalizado de dois hemistíquios.",
   "aruzEmpty": "Escreve primeiro um hemistíquio vocalizado.",
   "aruzFew": "Este texto tem poucas vogais. Todas as letras têm de estar vocalizadas para encontrar o metro.",
   "aruzNone": "Este texto não se ajusta bem a nenhum dos dezasseis metros. Verifica as vogais e a divisão dos hemistíquios.",

@@ -61,6 +61,7 @@
   "aruzM2": "Secondo emistichio (ʿajuz), facoltativo",
   "aruzGo": "Trova il metro",
   "aruzIrab": "Analizza l’iʿrāb di questo verso",
+  "aruzNotVerse": "Questo testo non è stato riconosciuto come verso completo. Serve un verso vocalizzato di due emistichi.",
   "aruzEmpty": "Scrivi prima un emistichio vocalizzato.",
   "aruzFew": "Questo testo ha poche vocali. Per trovare il metro tutte le lettere devono essere vocalizzate.",
   "aruzNone": "Questo testo non corrisponde abbastanza a nessuno dei sedici metri. Controlla le vocali e la divisione degli emistichi.",

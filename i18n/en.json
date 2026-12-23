@@ -68,6 +68,7 @@
   "aruzM2": "Second hemistich (ʿajuz), optional",
   "aruzGo": "Find the metre",
   "aruzIrab": "Analyse the iʿrāb of this verse",
+  "aruzNotVerse": "This text was not recognised as a complete verse. Prosody needs a vowelled verse of two hemistichs.",
   "aruzEmpty": "Enter a vowelled hemistich first.",
   "aruzFew": "This text has too few vowel marks. Every letter must be vowelled to find the metre.",
   "aruzNone": "This text does not fit any of the sixteen metres well enough. Check the vowel marks and where the hemistichs divide.",
