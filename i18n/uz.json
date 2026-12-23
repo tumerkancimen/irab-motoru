@@ -61,6 +61,7 @@
   "aruzM2": "Ikkinchi misra (ajuz), ixtiyoriy",
   "aruzGo": "Bahrini topish",
   "aruzIrab": "Bu baytning iʼrobini chiqarish",
+  "aruzNotVerse": "Bu matn toʻliq bayt sifatida tanilmadi. Aruz uchun ikki misrali, harakatli bayt kerak.",
   "aruzEmpty": "Avval harakatli misra yozing.",
   "aruzFew": "Bu matnda harakatlar kam. Bahrni topish uchun barcha harflar harakatli boʻlishi kerak.",
   "aruzNone": "Bu matn oʻn olti bahrdan hech biriga yetarlicha mos kelmadi. Harakatlarni va misralar boʻlinishini tekshiring.",
