@@ -19,3 +19,5 @@ jobs:
           node-version: 22
       - name: Sözdizimi, JSON-LD, i18n ve Worker birim testleri
         run: node scripts/check-irab.mjs
+      - name: Altın test seti puanlayıcı kontrolü
+        run: node scripts/altin-test.mjs --kontrol
