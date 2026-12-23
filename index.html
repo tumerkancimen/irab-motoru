@@ -1487,7 +1487,7 @@ async function analyze(){
         var s = Math.round((Date.now()-t0)/1000);
         if(s >= 1) setStatus(T('stAnalyzing') + ' ' + s + ' ' + T('secUnit') + (s >= 9 ? ' ' + T('stFallbackPrep') : ''));
       }, 1000);
-      timeoutTimer = setTimeout(function(){ timedOut = true; if(ctl) ctl.abort(); }, 45000);
+      timeoutTimer = setTimeout(function(){ timedOut = true; if(ctl) ctl.abort(); }, 65000);
       try{
         r = await callGemini(null, fullPrompt, $('speed').value, ctl.signal, tsTok, input);
       }catch(se){
