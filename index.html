@@ -967,7 +967,7 @@ function meterCard(d){
   var a = findMeter(d);
   if(!a) return '';
   return '<div class="card">'+meterHead(a.meter)+meterLines(a.meter, a.parts)+meterAlso(a.also)+
-    '<div class="meta">'+esc(T('meterNote'))+' <a href="https://tumerkancimen.com/aruz/?m1='+encodeURIComponent(a.parts[0])+'&amp;m2='+encodeURIComponent(a.parts[1])+'" target="_blank" rel="noopener">'+esc(T('meterMore'))+' ↗</a></div></div>';
+    '<div class="meta">'+esc(T('meterNote'))+'</div></div>';
 }
 function viewAruz(d){
   return meterCard(d) || '<div class="card"><p style="margin:0 0 10px">'+esc(T('aruzNotVerse'))+'</p><button type="button" class="primary" data-aruz-open>'+esc(T('aruzTitle'))+'</button></div>';
