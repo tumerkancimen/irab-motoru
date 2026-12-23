@@ -273,6 +273,7 @@ footer a:hover{text-decoration:underline}
 .skip-link{position:fixed;top:12px;inset-inline-start:12px;z-index:10000;padding:12px 20px;border-radius:999px;background:var(--gold,var(--accent,#d8b15f));color:#0c0906;font:600 14px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;transform:translateY(-200%)}
 .skip-link:focus-visible{transform:none;outline:2px solid #fff;outline-offset:2px}
 main:focus{outline:none}
+.aruz-feet{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.aruz-feet span{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px}.aruz-feet small{font:600 .85rem ui-monospace,monospace;direction:rtl;unicode-bidi:bidi-override;opacity:.8}
 </style>
 <link rel="stylesheet" href="css/tc-walnut.css?v=20261237">
 </head>
@@ -360,6 +361,7 @@ main:focus{outline:none}
 <script src="aibic-tts.js?v=20261231"></script>
 <script src="aibic-sync.js?v=20261237"></script>
 <script src="i18n-core.js?v=20261227"></script>
+<script src="aruz.js?v=2"></script>
 <script>
 /* ---------- 17 Dil Desteği ---------- */
 var I18N = window.AIBIC_I18N;
@@ -423,6 +425,10 @@ var UI_TR = {
   tabSarf: "Morfoloji",
   tabAnlam: "Semantik",
   tabBelagat: "Belâgat",
+  lblMeter: "Aruz",
+  meterAlso: "Bu ölçü şuna da uyuyor:",
+  meterNote: "Ölçü kurallarla hesaplanır. Harekeler motordan geldiyse önce onları kontrol et.",
+  meterMore: "Aruz aracında aç",
   viewLevel: "Görünüm seviyesi:",
   viewLevelAria: "İrab görünüm seviyesi",
   modeBoth: "Tümü (AR + Açıklama)",
@@ -505,7 +511,7 @@ var UI_TR = {
 };
 var curLang = I18N ? I18N.getLang('tr') : 'tr';
 var curDict = null;
-var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261228') : function(){ return Promise.resolve(null); };
+var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261238') : function(){ return Promise.resolve(null); };
 function T(k){ return (curDict && curDict[k]) || UI_TR[k] || k; }
 function getLocalizedDemo(){
   if(curLang === 'tr' || !curDict) return DEMO;
@@ -902,6 +908,32 @@ function viewBelagat(d){
     belagatBlock(T('lblMeani'),b.meani)+belagatBlock(T('lblBeyan'),b.beyan)+belagatBlock(T('lblBedi'),b.bedi);
 }
 
+/* Aruz: metin tam bir beyitse takti'i ve bahri (aruz.js, kural tabanlı; ağ isteği yapmaz) */
+function findMeter(d){
+  if(!window.ARUZ) return null;
+  if(d._aruz === undefined){
+    var m = null;
+    try{ m = window.ARUZ.detect(d.girdi) || window.ARUZ.detect(arr(d.kelimeler).map(function(w){ return w.yuzey || ''; }).join(' ')); }catch(_){}
+    Object.defineProperty(d, '_aruz', {value:m, enumerable:false, configurable:true});
+  }
+  return d._aruz;
+}
+function meterName(m){ return curLang === 'tr' ? m.tr + ' ' : ''; }
+function meterCard(d){
+  var a = findMeter(d);
+  if(!a) return '';
+  var also = [], seen = {};
+  a.also.forEach(function(x){ if(!seen[x.id]){ seen[x.id] = 1; also.push(x); } });
+  return '<div class="card"><h2>'+esc(T('lblMeter'))+': '+esc(meterName(a.meter))+'<span class="ar-inline" lang="ar" dir="rtl">'+esc(a.meter.ar)+'</span></h2>'+
+    a.parts.map(function(p, i){
+      return '<div class="ar" lang="ar" dir="rtl" style="font-size:1.25em">'+esc(p)+'</div><div class="aruz-feet" dir="rtl">'+a.meter.fits[i].form.map(function(f){
+        return '<span><b class="ar-inline" lang="ar">'+esc(window.ARUZ.footName(f))+'</b><small>'+f.replace(/1/g,'/').replace(/0/g,'o')+'</small></span>';
+      }).join('')+'</div>';
+    }).join('')+
+    (also.length?'<div class="meta">'+esc(T('meterAlso'))+' '+also.map(function(x){ return esc(meterName(x))+'<span class="ar-inline" lang="ar">'+esc(x.ar)+'</span>'; }).join(', ')+'</div>':'')+
+    '<div class="meta">'+esc(T('meterNote'))+' <a href="https://tumerkancimen.com/aruz/?m1='+encodeURIComponent(a.parts[0])+'&amp;m2='+encodeURIComponent(a.parts[1])+'" target="_blank" rel="noopener">'+esc(T('meterMore'))+' ↗</a></div></div>';
+}
+
 function render(){
   var d = state.data, h = '';
   if(arr(d.uyarilar).length) h += '<div class="warn"><b>'+esc(T('lblWarning'))+'</b><ul>'+d.uyarilar.map(function(u){return '<li>'+esc(u)+'</li>'}).join('')+'</ul></div>';
@@ -911,6 +943,7 @@ function render(){
        (d.ozet_tr?'<div class="meta">'+esc(d.ozet_tr)+'</div>':'')+
        (d.demo?'<div class="meta">'+esc(T('demoShown'))+'</div>':'')+
        '<div class="row"><button type="button" class="small" id="ttsRes">'+esc(T('btnListen'))+'</button><button type="button" class="small" id="favBtn" aria-pressed="'+(isFav(d.girdi)?'true':'false')+'">'+(isFav(d.girdi)?'★ '+esc(T('btnFavSaved')):'☆ '+esc(T('btnFav')))+'</button><button type="button" class="small" id="dlPng">'+esc(T('btnPng'))+'</button><button type="button" class="small" id="copy">'+esc(T('btnCopyMd'))+'</button><button type="button" class="small" id="share">'+esc(T('btnShare'))+'</button><span class="meta" id="copied"></span></div></div>';
+  h += meterCard(d);
   h += '<div class="tabs" role="tablist" aria-label="'+esc(T('tabsAria'))+'">'+getTabs().map(function(t){
     return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+esc(t[1])+'</button>';
   }).join('')+'</div>';
@@ -925,6 +958,8 @@ function toMarkdown(d){
   if(d.ceviri_tr) L.push('**Çeviri:** ' + d.ceviri_tr);
   if(d.cumle_turu) L.push('**Cümle türü:** ' + d.cumle_turu);
   if(d.ozet_tr) L.push('**Özet:** ' + d.ozet_tr);
+  var az = findMeter(d);
+  if(az) L.push('**Aruz:** ' + az.meter.tr + ' (' + az.meter.ar + '): ' + az.meter.fits.map(function(f){ return f.form.map(window.ARUZ.footName).join(' '); }).join(' / '));
   L.push('');
   arr(d.kelimeler).forEach(function(w){
     L.push('## ' + w.yuzey + ' (' + (w.guven||'') + ')');

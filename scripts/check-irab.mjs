@@ -22,6 +22,7 @@ const jsFiles = [
   'aibic-tts.js',
   'aibic-sync.js',
   'i18n-core.js',
+  'aruz.js',
   'audio/map.js'
 ];
 for (const rel of jsFiles) {
