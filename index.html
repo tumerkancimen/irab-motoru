@@ -318,6 +318,7 @@ main:focus{outline:none}
     <div class="row">
       <button class="primary" id="go" type="button" data-i18n="btnAnalyze">Analiz et</button>
       <button id="stop" type="button" hidden data-i18n="btnStop">Durdur</button>
+      <button id="goAruz" type="button" data-i18n="lblMeter">Aruz</button>
       <button class="small" id="ttsInp" type="button" aria-label="Arapça metni sesli dinle" data-i18n="btnListen" data-i18n-aria="btnListenAria">Dinle</button>
       <div id="irabVoiceBar" style="display:inline-flex;align-items:center"></div>
       <label for="speed" class="meta" style="font-weight:400" data-i18n="speedLabel">Analiz:</label>
@@ -361,7 +362,7 @@ main:focus{outline:none}
       <input type="text" id="aruzM1" lang="ar" dir="rtl" autocomplete="off" spellcheck="false" maxlength="300" value="قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ">
       <label for="aruzM2" data-i18n="aruzM2">İkinci mısra (acüz), isteğe bağlı</label>
       <input type="text" id="aruzM2" lang="ar" dir="rtl" autocomplete="off" spellcheck="false" maxlength="300" value="بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ">
-      <div class="row"><button class="primary" type="submit" data-i18n="aruzGo">Bahrini bul</button></div>
+      <div class="row"><button class="primary" type="submit" data-i18n="aruzGo">Bahrini bul</button><button type="button" id="aruzIrab" data-i18n="aruzIrab">Bu beytin i'râbını çıkar</button></div>
     </form>
     <div id="aruzOut" aria-live="polite"></div>
   </details>
@@ -453,6 +454,7 @@ var UI_TR = {
   aruzM1: "Birinci mısra (sadr)",
   aruzM2: "İkinci mısra (acüz), isteğe bağlı",
   aruzGo: "Bahrini bul",
+  aruzIrab: "Bu beytin i'râbını çıkar",
   aruzEmpty: "Önce harekeli bir mısra yaz.",
   aruzFew: "Bu metinde hareke az. Bahri bulmak için bütün harflerin harekesi gerekli.",
   aruzNone: "Bu metin on altı bahirden hiçbirine yeterince uymadı. Harekeleri ve mısraların bölünüşünü kontrol et.",
@@ -540,7 +542,7 @@ var UI_TR = {
 };
 var curLang = I18N ? I18N.getLang('tr') : 'tr';
 var curDict = null;
-var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261239') : function(){ return Promise.resolve(null); };
+var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261240') : function(){ return Promise.resolve(null); };
 function T(k){ return (curDict && curDict[k]) || UI_TR[k] || k; }
 function getLocalizedDemo(){
   if(curLang === 'tr' || !curDict) return DEMO;
@@ -965,6 +967,40 @@ function meterCard(d){
   if(!a) return '';
   return '<div class="card">'+meterHead(a.meter)+meterLines(a.meter, a.parts)+meterAlso(a.also)+
     '<div class="meta">'+esc(T('meterNote'))+' <a href="https://tumerkancimen.com/aruz/?m1='+encodeURIComponent(a.parts[0])+'&amp;m2='+encodeURIComponent(a.parts[1])+'" target="_blank" rel="noopener">'+esc(T('meterMore'))+' ↗</a></div></div>';
+}
+/* Ana kutudaki metni mısralara ayırır: önce tam beyit, sonra satır/ayraç, olmazsa ölçüye en yakın bölünüş */
+function splitVerse(text){
+  var raw = text.trim(), hit = window.ARUZ.detect(raw);
+  if(hit) return hit.parts;
+  var halves = raw.split(/\s*(?:\n+|\.{2,}|…|[*|/۞]+|\t+|\s{3,})\s*/).filter(function(x){ return /[\u0621-\u064A]/.test(x); });
+  if(halves.length > 1) return halves.slice(0, 2);
+  var w = raw.split(/\s+/), best = [raw], first = window.ARUZ.analyze([raw]).results[0], min = first.score;
+  if(first.d <= 2 || w.length < 5 || w.length > 24) return best;
+  for(var i = 2; i <= w.length - 2; i++){
+    var p = [w.slice(0, i).join(' '), w.slice(i).join(' ')], sc = window.ARUZ.analyze(p).results[0].score;
+    if(sc < min){ min = sc; best = p; }
+  }
+  return best;
+}
+function aruzFromInput(){
+  var text = $('inp').value.trim();
+  if(!text) return setStatus(T('errEmptyInput'), true);
+  if(!/[\u0621-\u064A]/.test(text)) return setStatus(T('errNeedArabic'), true);
+  if(!window.ARUZ) return;
+  setStatus('');
+  var p = splitVerse(text);
+  $('aruzM1').value = p[0]; $('aruzM2').value = p[1] || '';
+  runAruz();
+  $('aruz').open = true;
+  $('aruz').scrollIntoView({block:'start'});
+}
+function irabFromAruz(){
+  if($('go').disabled) return;
+  var text = [$('aruzM1').value, $('aruzM2').value].map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
+  if(!text) return runAruz();
+  $('inp').value = text;
+  $('inp').scrollIntoView({block:'center'});
+  analyze();
 }
 /* Sayfadaki aruz çözümleyici: i'râb analizinden bağımsız çalışır. Eşikler ana sitedeki aruz/sayfa.js ile aynıdır. */
 function runAruz(){
@@ -1511,6 +1547,8 @@ async function analyze(){
 
 /* ---------- Olaylar ---------- */
 $('go').addEventListener('click', analyze);
+$('goAruz').addEventListener('click', aruzFromInput);
+$('aruzIrab').addEventListener('click', irabFromAruz);
 $('aruzForm').addEventListener('submit', function(e){ e.preventDefault(); runAruz(); });
 $('aruz').addEventListener('toggle', function(){ if(this.open && !$('aruzOut').innerHTML) runAruz(); });
 if(location.hash === '#aruz') $('aruz').open = true;

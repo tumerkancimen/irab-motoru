@@ -60,6 +60,7 @@
   "aruzM1": "Primer hemistiquio (ṣadr)",
   "aruzM2": "Segundo hemistiquio (ʿajuz), opcional",
   "aruzGo": "Hallar el metro",
+  "aruzIrab": "Analizar el iʿrāb de este verso",
   "aruzEmpty": "Escribe primero un hemistiquio vocalizado.",
   "aruzFew": "Este texto tiene pocas vocales. Todas las letras deben estar vocalizadas para hallar el metro.",
   "aruzNone": "Este texto no encaja lo suficiente en ninguno de los dieciséis metros. Revisa las vocales y la división de los hemistiquios.",
