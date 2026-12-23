@@ -273,6 +273,12 @@ footer a:hover{text-decoration:underline}
 .skip-link{position:fixed;top:12px;inset-inline-start:12px;z-index:10000;padding:12px 20px;border-radius:999px;background:var(--gold,var(--accent,#d8b15f));color:#0c0906;font:600 14px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;transform:translateY(-200%)}
 .skip-link:focus-visible{transform:none;outline:2px solid #fff;outline-offset:2px}
 main:focus{outline:none}
+.aruz-tool>summary{cursor:pointer;min-height:36px;font-weight:700;color:var(--ink)}
+.aruz-tool>p{margin:6px 0 10px}
+.aruz-tool label{display:block;margin-top:10px}
+.aruz-tool input{width:100%;box-sizing:border-box;font:400 1.35rem/1.8 var(--ar);direction:rtl;padding:6px 12px}
+.aruz-tool h2{margin:14px 0 6px}
+.aruz-tool .warn{margin:10px 0}
 .aruz-feet{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.aruz-feet span{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px}.aruz-feet small{font:600 .85rem ui-monospace,monospace;direction:rtl;unicode-bidi:bidi-override;opacity:.8}
 </style>
 <link rel="stylesheet" href="css/tc-walnut.css?v=20261237">
@@ -346,6 +352,19 @@ main:focus{outline:none}
     </details>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </section>
+
+  <details class="card aruz-tool" id="aruz">
+    <summary data-i18n="aruzTitle">Aruz: beytin bahrini bul</summary>
+    <p class="meta" data-i18n="aruzLead">Harekeli bir beyit yaz; takti'ini ve bahrini gör. Kurallarla çalışır, yapay zekâ kullanmaz ve günlük sınırı harcamaz.</p>
+    <form id="aruzForm">
+      <label for="aruzM1" data-i18n="aruzM1">Birinci mısra (sadr)</label>
+      <input type="text" id="aruzM1" lang="ar" dir="rtl" autocomplete="off" spellcheck="false" maxlength="300" value="قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ">
+      <label for="aruzM2" data-i18n="aruzM2">İkinci mısra (acüz), isteğe bağlı</label>
+      <input type="text" id="aruzM2" lang="ar" dir="rtl" autocomplete="off" spellcheck="false" maxlength="300" value="بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ">
+      <div class="row"><button class="primary" type="submit" data-i18n="aruzGo">Bahrini bul</button></div>
+    </form>
+    <div id="aruzOut" aria-live="polite"></div>
+  </details>
 
   <section id="out" aria-label="Sonuç" data-i18n-aria="outAria"></section>
 
@@ -429,6 +448,16 @@ var UI_TR = {
   meterAlso: "Bu ölçü şuna da uyuyor:",
   meterNote: "Ölçü kurallarla hesaplanır. Harekeler motordan geldiyse önce onları kontrol et.",
   meterMore: "Aruz aracında aç",
+  aruzTitle: "Aruz: beytin bahrini bul",
+  aruzLead: "Harekeli bir beyit yaz; takti'ini ve bahrini gör. Kurallarla çalışır, yapay zekâ kullanmaz ve günlük sınırı harcamaz.",
+  aruzM1: "Birinci mısra (sadr)",
+  aruzM2: "İkinci mısra (acüz), isteğe bağlı",
+  aruzGo: "Bahrini bul",
+  aruzEmpty: "Önce harekeli bir mısra yaz.",
+  aruzFew: "Bu metinde hareke az. Bahri bulmak için bütün harflerin harekesi gerekli.",
+  aruzNone: "Bu metin on altı bahirden hiçbirine yeterince uymadı. Harekeleri ve mısraların bölünüşünü kontrol et.",
+  aruzNear: "Ölçü tam oturmadı. En yakın bahir bu; harekeleri kontrol et.",
+  aruzMissing: "Harekesi eksik olabilir:",
   viewLevel: "Görünüm seviyesi:",
   viewLevelAria: "İrab görünüm seviyesi",
   modeBoth: "Tümü (AR + Açıklama)",
@@ -511,7 +540,7 @@ var UI_TR = {
 };
 var curLang = I18N ? I18N.getLang('tr') : 'tr';
 var curDict = null;
-var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261238') : function(){ return Promise.resolve(null); };
+var loadIrabDict = I18N ? I18N.createLoader('i18n', '20261239') : function(){ return Promise.resolve(null); };
 function T(k){ return (curDict && curDict[k]) || UI_TR[k] || k; }
 function getLocalizedDemo(){
   if(curLang === 'tr' || !curDict) return DEMO;
@@ -919,19 +948,37 @@ function findMeter(d){
   return d._aruz;
 }
 function meterName(m){ return curLang === 'tr' ? m.tr + ' ' : ''; }
+function meterHead(m){ return '<h2>'+esc(T('lblMeter'))+': '+esc(meterName(m))+'<span class="ar-inline" lang="ar" dir="rtl">'+esc(m.ar)+'</span></h2>'; }
+function meterLines(m, parts){
+  return parts.map(function(p, i){
+    return '<div class="ar" lang="ar" dir="rtl" style="font-size:1.25em">'+esc(p)+'</div><div class="aruz-feet" dir="rtl">'+m.fits[i].form.map(function(f){
+      return '<span><b class="ar-inline" lang="ar">'+esc(window.ARUZ.footName(f))+'</b><small>'+f.replace(/1/g,'/').replace(/0/g,'o')+'</small></span>';
+    }).join('')+'</div>';
+  }).join('');
+}
+function meterAlso(list){
+  var seen = {}, also = list.filter(function(x){ return !seen[x.id] && (seen[x.id] = 1); });
+  return also.length ? '<div class="meta">'+esc(T('meterAlso'))+' '+also.map(function(x){ return esc(meterName(x))+'<span class="ar-inline" lang="ar">'+esc(x.ar)+'</span>'; }).join(', ')+'</div>' : '';
+}
 function meterCard(d){
   var a = findMeter(d);
   if(!a) return '';
-  var also = [], seen = {};
-  a.also.forEach(function(x){ if(!seen[x.id]){ seen[x.id] = 1; also.push(x); } });
-  return '<div class="card"><h2>'+esc(T('lblMeter'))+': '+esc(meterName(a.meter))+'<span class="ar-inline" lang="ar" dir="rtl">'+esc(a.meter.ar)+'</span></h2>'+
-    a.parts.map(function(p, i){
-      return '<div class="ar" lang="ar" dir="rtl" style="font-size:1.25em">'+esc(p)+'</div><div class="aruz-feet" dir="rtl">'+a.meter.fits[i].form.map(function(f){
-        return '<span><b class="ar-inline" lang="ar">'+esc(window.ARUZ.footName(f))+'</b><small>'+f.replace(/1/g,'/').replace(/0/g,'o')+'</small></span>';
-      }).join('')+'</div>';
-    }).join('')+
-    (also.length?'<div class="meta">'+esc(T('meterAlso'))+' '+also.map(function(x){ return esc(meterName(x))+'<span class="ar-inline" lang="ar">'+esc(x.ar)+'</span>'; }).join(', ')+'</div>':'')+
+  return '<div class="card">'+meterHead(a.meter)+meterLines(a.meter, a.parts)+meterAlso(a.also)+
     '<div class="meta">'+esc(T('meterNote'))+' <a href="https://tumerkancimen.com/aruz/?m1='+encodeURIComponent(a.parts[0])+'&amp;m2='+encodeURIComponent(a.parts[1])+'" target="_blank" rel="noopener">'+esc(T('meterMore'))+' ↗</a></div></div>';
+}
+/* Sayfadaki aruz çözümleyici: i'râb analizinden bağımsız çalışır. Eşikler ana sitedeki aruz/sayfa.js ile aynıdır. */
+function runAruz(){
+  var out = $('aruzOut'), warn = function(x){ return '<div class="warn">'+x+'</div>'; };
+  var count = function(p, re){ return (p.match(re) || []).length; };
+  var parts = [$('aruzM1').value, $('aruzM2').value].map(function(x){ return x.trim(); }).filter(function(x){ return /[\u0621-\u064A]/.test(x); });
+  if(!window.ARUZ) return;
+  if(!parts.length){ out.innerHTML = warn(esc(T('aruzEmpty'))); return; }
+  if(parts.some(function(p){ return count(p, /[\u064B-\u0652]/g) < count(p, /[\u0621-\u064A]/g) * 0.4; })){ out.innerHTML = warn(esc(T('aruzFew'))); return; }
+  var r = window.ARUZ.analyze(parts), t = r.results[0];
+  var missing = r.unmarked.length ? warn(esc(T('aruzMissing'))+' <span class="ar-inline" lang="ar" dir="rtl">'+esc(r.unmarked.join('، '))+'</span>') : '';
+  if(t.d > 3 * parts.length || t.d > 4){ out.innerHTML = warn(esc(T('aruzNone'))) + missing; return; }
+  out.innerHTML = meterHead(t) + (r.exact ? '' : warn(esc(T('aruzNear')))) + missing + meterLines(t, parts) +
+    meterAlso(r.results.slice(1).filter(function(x){ return x.d === t.d && x.id !== t.id; }));
 }
 
 function render(){
@@ -1464,6 +1511,9 @@ async function analyze(){
 
 /* ---------- Olaylar ---------- */
 $('go').addEventListener('click', analyze);
+$('aruzForm').addEventListener('submit', function(e){ e.preventDefault(); runAruz(); });
+$('aruz').addEventListener('toggle', function(){ if(this.open && !$('aruzOut').innerHTML) runAruz(); });
+if(location.hash === '#aruz') $('aruz').open = true;
 $('stop').addEventListener('click', function(){ if(ctl) ctl.abort(); });
 $('ttsInp').addEventListener('click', function(){ speakAr($('inp').value, $('ttsInp')); });
 document.querySelectorAll('[data-ex]').forEach(function(b){
@@ -1580,6 +1630,7 @@ async function applyIrabLanguage(newLang){
   applyProvider();
   renderHist();
   render();
+  if($('aruzOut').innerHTML) runAruz();
 }
 if(I18N){
   I18N.mountPicker($('langSlot'));
