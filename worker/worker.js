@@ -104,9 +104,11 @@ const CACHE_TTL_GEMINI_SEC = 60 * 60 * 24 * 30; // 30 gün
 const CACHE_TTL_FALLBACK_SEC = 60 * 60 * 24;    // 24 saat
 const COOLDOWN_429_SEC = 600;                   // Kota dolan model 10 dk atlanır
 const COOLDOWN_5XX_SEC = 90;                    // Yoğun/zaman aşımı veren model 90 sn atlanır
-const GEMINI_PER_MODEL_TIMEOUT_MS = 7500;       // Tek Gemini denemesi en çok 7.5 sn
-const GEMINI_TOTAL_BUDGET_MS = 11000;           // Gemini için toplam üst bütçe 11 sn
-const WORKERS_AI_TOTAL_BUDGET_MS = 24000;       // Workers AI yedeği için toplam üst bütçe (istemci 45 sn'de vazgeçer; ona varmadan net hata dönülür)
+const GEMINI_PER_MODEL_TIMEOUT_MS = 24000;      // Kısa cümle bile 7+ sn sürebiliyor; 7,5 sn'lik sınır analizleri yarıda kesiyordu
+const GEMINI_TOTAL_BUDGET_MS = 24000;           // Gemini için toplam üst bütçe 24 sn (hızlı 429/5xx'te sıradaki modele süre kalır)
+const GEMINI_MIN_SLICE_MS = 6000;               // Kalan süre bunun altındaysa sıradaki Gemini modeli denenmez
+const UPSTREAM_TOTAL_BUDGET_MS = 40000;         // Gemini + Workers AI toplamı; istemcinin 45 sn sınırının altında kalmalı
+const WORKERS_AI_TOTAL_BUDGET_MS = 24000;       // Workers AI yedeği en çok 24 sn; Gemini süre harcadıysa toplam bütçeden kalanı kullanır
 const WORKERS_AI_MIN_SLICE_MS = 6000;           // Kalan süre bunun altındaysa sıradaki Workers AI modeli denenmez
 const GEMINI_MAX_ATTEMPTS = 2;                  // Tek istekte en çok 2 aktif Gemini modeli denenir
 
@@ -302,7 +304,7 @@ async function tryGeminiChain(prompt, tier, apiKey, kv, ctx) {
 
   for (const model of modelsToTry) {
     const remaining = GEMINI_TOTAL_BUDGET_MS - (Date.now() - startedAt);
-    if (remaining < 2500) break;
+    if (remaining < GEMINI_MIN_SLICE_MS) break;
     const timeoutMs = Math.min(GEMINI_PER_MODEL_TIMEOUT_MS, remaining);
 
     try {
@@ -378,7 +380,7 @@ async function tryGeminiChain(prompt, tier, apiKey, kv, ctx) {
   return { ok: false, sawRateLimit, lastStatus };
 }
 
-async function tryWorkersAiChain(prompt, aiBinding) {
+async function tryWorkersAiChain(prompt, aiBinding, budgetMs = WORKERS_AI_TOTAL_BUDGET_MS) {
   if (!aiBinding || typeof aiBinding.run !== 'function') {
     return { ok: false };
   }
@@ -386,7 +388,7 @@ async function tryWorkersAiChain(prompt, aiBinding) {
   const startedAt = Date.now();
   let timedOut = false;
   for (const spec of WORKERS_AI_MODELS) {
-    const remaining = WORKERS_AI_TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    const remaining = budgetMs - (Date.now() - startedAt);
     if (remaining < WORKERS_AI_MIN_SLICE_MS) break;
     let timer;
     try {
@@ -555,6 +557,7 @@ export default {
     }
 
     // 2. Katman: Gemini hızlı yedekleme zinciri (soğuma + kısa zaman bütçesi)
+    const upstreamStartedAt = Date.now();
     let result = { ok: false, sawRateLimit: false, lastStatus: 502 };
     if (env.GEMINI_API_KEY) {
       result = await tryGeminiChain(prompt, tier, env.GEMINI_API_KEY, env.IRAB_CACHE, ctx);
@@ -562,7 +565,11 @@ export default {
 
     // 3. Katman: Acil durum yedeği — Cloudflare Workers AI
     if (!result.ok && env.AI) {
-      const aiRes = await tryWorkersAiChain(prompt, env.AI);
+      const aiRes = await tryWorkersAiChain(
+        prompt,
+        env.AI,
+        Math.min(WORKERS_AI_TOTAL_BUDGET_MS, UPSTREAM_TOTAL_BUDGET_MS - (Date.now() - upstreamStartedAt))
+      );
       if (aiRes.ok) {
         result = aiRes;
       } else if (aiRes.timedOut) {
