@@ -60,6 +60,7 @@
   "aruzM1": "Primo emistichio (ṣadr)",
   "aruzM2": "Secondo emistichio (ʿajuz), facoltativo",
   "aruzGo": "Trova il metro",
+  "aruzIrab": "Analizza l’iʿrāb di questo verso",
   "aruzEmpty": "Scrivi prima un emistichio vocalizzato.",
   "aruzFew": "Questo testo ha poche vocali. Per trovare il metro tutte le lettere devono essere vocalizzate.",
   "aruzNone": "Questo testo non corrisponde abbastanza a nessuno dei sedici metri. Controlla le vocali e la divisione degli emistichi.",

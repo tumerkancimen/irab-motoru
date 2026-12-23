@@ -60,6 +60,7 @@
   "aruzM1": "Eerste halfvers (ṣadr)",
   "aruzM2": "Tweede halfvers (ʿajuz), optioneel",
   "aruzGo": "Vind het metrum",
+  "aruzIrab": "Analyseer de iʿrāb van dit vers",
   "aruzEmpty": "Voer eerst een gevocaliseerd halfvers in.",
   "aruzFew": "Deze tekst heeft te weinig klinkertekens. Alle letters moeten gevocaliseerd zijn om het metrum te vinden.",
   "aruzNone": "Deze tekst past bij geen van de zestien metra goed genoeg. Controleer de klinkertekens en de verdeling van de halfverzen.",
