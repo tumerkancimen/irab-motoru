@@ -94,6 +94,8 @@
       { id: 'yds', label: 'YDS Arapça', href: 'https://tumerkancimen.com/yds-yokdil-arapca/' },
       { id: 'irab', label: "İ'râb Motoru", href: 'https://tumerkancimen.com/irab-motoru/' },
       { id: 'belagat', label: 'Belâgat', href: isLocalSub ? '../belagat/' : 'https://tumerkancimen.com/belagat/' },
+      { id: 'fark', label: "Mâ'l-fark", href: isLocalSub ? '../fark/' : 'https://tumerkancimen.com/fark/' },
+      { id: 'tarifat', label: "Ta'rîfât", href: isLocalSub ? '../tarifat/' : 'https://tumerkancimen.com/tarifat/' },
       { id: 'harita', label: 'Harita', href: isLocalSub ? '../harita/' : 'https://tumerkancimen.com/harita/' },
       { id: 'lehce', label: 'Lehçe Sözlüğü', href: isLocalSub ? '../lehce/' : 'https://tumerkancimen.com/lehce/' },
       { id: 'site', label: 'Site', href: isLocalSub ? '../index.html' : 'https://tumerkancimen.com/' }
