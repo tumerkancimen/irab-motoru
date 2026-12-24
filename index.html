@@ -1723,11 +1723,11 @@ if(curLang !== 'tr') applyIrabLanguage(curLang);
   if(!window.AIBIC_UI) return;
   AIBIC_UI.initHeaderMenu({ current: 'irab' });
   var bnav = AIBIC_UI.initBottomNav([
-    { id: 'irab', label: "İ'râb", icon: 'align-right' },
-    { id: 'sarf', label: 'Morfoloji', icon: 'layers' },
-    { id: 'anlam', label: 'Semantik', icon: 'book-open' },
-    { id: 'belagat', label: 'Belâgat', icon: 'pen-tool' },
-    { id: 'aruz', label: 'Aruz', icon: 'bar-chart-2' }
+    { id: 'irab', label: "İ'râb", ar:'الإعراب', icon: 'align-right' },
+    { id: 'sarf', label: 'Morfoloji', ar:'الصرف', icon: 'layers' },
+    { id: 'anlam', label: 'Semantik', ar:'الدلالة', icon: 'book-open' },
+    { id: 'belagat', label: 'Belâgat', ar:'البلاغة', icon: 'pen-tool' },
+    { id: 'aruz', label: 'Aruz', ar:'العروض', icon: 'bar-chart-2' }
   ], function(id){
     state.tab = id;
     render();
