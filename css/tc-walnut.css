@@ -47,3 +47,35 @@ html[lang="fa"]:root:root:root,:root[data-lang="fa"]:root:root:root{
 }
 html[data-theme="light"] .tool-tab[aria-selected="true"] :is(.cnt,.tab-count){background:rgba(0,0,0,.20)}
 body{background:radial-gradient(1200px 600px at 20% -10%,rgba(227,161,91,.10),transparent 60%),var(--bg)}
+
+/* ---- Ortak cila (2026-12-24): üst şerit, başlık, sekme, vitrin ve kartlar her araçta aynı dilde ---- */
+html body .brandbar .eco-links{gap:2px}
+html body .brandbar .eco-links>a:not(.theme-btn){border-color:transparent;background:transparent;color:rgba(248,242,232,.80);font-size:.86rem;padding-inline:9px}
+html body .brandbar .eco-links>a:not(.theme-btn):hover{background:rgba(248,242,232,.09);color:#F8F2E8}
+html body .brandbar .eco-links>.theme-btn{margin-inline-end:6px}
+html body .brandbar .contact a{border-color:transparent;background:transparent}
+html body .brandbar .contact a:hover{background:rgba(248,242,232,.09)}
+html body .tool-head{padding-top:clamp(22px,4vw,44px);padding-bottom:clamp(10px,1.6vw,18px);gap:8px}
+html body .tool-head h1{font-size:clamp(1.8rem,4.2vw,2.9rem);font-weight:600;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+html body .tool-head p{font-size:clamp(.95rem,1.2vw,1.06rem);line-height:1.6;max-width:64ch;text-wrap:pretty}
+html body .tool-tab,html body nav.tabs a,html body .tabs button{border-radius:10px}
+html body .tool-tab:not([aria-selected="true"],.is-active){background:transparent;border-color:transparent}
+html body .tool-tab:not([aria-selected="true"],.is-active):hover{background:var(--surface-hover)}
+html body .pill-btn,html body .inp,html body .aibic-primary-btn{border-radius:10px}
+html body .pill-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--gold-bright)}
+/* Vitrin kartı: Arapça söz sayfanın ilk bakılan yeri olsun */
+html body .tool-spotlight{padding:clamp(18px,2.6vw,30px);margin:6px 0 20px;border-color:var(--border-gold);border-radius:16px;background:linear-gradient(120deg,var(--paper) 45%,color-mix(in srgb,var(--gold) 13%,var(--paper)))}
+html body .tool-spotlight-label{font-size:.86rem;font-weight:600;letter-spacing:0;text-transform:none}
+html body .tool-spotlight-ar{font-size:clamp(1.6rem,4vw,2.5rem);color:var(--gold-bright);line-height:1.75;text-align:start;width:fit-content;max-width:100%}
+html body .tool-spotlight-meta{font-size:.94rem}
+/* Arama kutusu ipucu yazısı kesilmesin */
+@media (min-width:769px){html body .bar input.inp{min-width:300px}}
+/* Yandan çizgi yerine tam çerçeve */
+html body :is(.g-ex,.miftah-step,.warn){border-inline-start:1px solid var(--border-gold)}
+html body :is(.g-card,.cat-row,.miftah-step,.word,details.bel-group){box-shadow:none}
+html body :is(.g-cat-tag,.mini-tag,.read-sub,.w-cat-line,.w-syns-lbl,.f-cat){font-size:.8rem;letter-spacing:.01em;text-transform:none}
+/* Dar ekranda arama kutusu satırı doldursun */
+@media (max-width:768px){html body input.inp{flex:1 1 100%;width:100%;max-width:100%}}
+html body ::selection{background:color-mix(in srgb,var(--gold) 34%,transparent)}
+html body{accent-color:var(--accent);scrollbar-color:var(--border-strong) transparent}
+@media (prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

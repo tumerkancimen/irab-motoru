@@ -162,7 +162,7 @@ button:disabled{opacity:.55;cursor:default}
 .status.err{color:var(--bad)}
 .meta{color:var(--muted);font-size:.9rem}
 
-details.key{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.key{margin-top:12px;margin-bottom:0;border-top:1px solid var(--line);padding-top:10px}
 details.key summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted);min-height:36px;display:flex;align-items:center}
 details.key p{margin:8px 0;font-size:.88rem;color:var(--muted)}
 details.key input{flex:1 1 240px;min-width:0}
@@ -184,8 +184,9 @@ details.key input{flex:1 1 240px;min-width:0}
 
 .sumline{display:flex;flex-direction:column;gap:6px}
 .sumline .ar{font-family:var(--ar);font-size:1.9rem;direction:rtl;text-align:right;line-height:1.85}
-.warn{background:var(--gold-soft);border:1px solid var(--line);border-inline-start:4px solid var(--gold);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.92rem}
-.warn ul{margin:4px 0 0;padding-left:18px}
+.warn{background:var(--gold-soft);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.warn ul{margin:4px 0 0;padding-inline-start:18px}
+.warn+.card{margin-top:14px}
 
 .rel-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .rel-chip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.88rem}
@@ -282,7 +283,7 @@ main:focus{outline:none}
 .aruz-tool .warn{margin:10px 0}
 .aruz-feet{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.aruz-feet span{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px}.aruz-feet small{font:600 .85rem ui-monospace,monospace;direction:rtl;unicode-bidi:bidi-override;opacity:.8}
 </style>
-<link rel="stylesheet" href="css/tc-walnut.css?v=20261240">
+<link rel="stylesheet" href="css/tc-walnut.css?v=20261241">
 </head>
 <body>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
