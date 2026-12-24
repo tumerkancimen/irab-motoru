@@ -19,6 +19,7 @@ const jsFiles = [
   'sw.js',
   'aibic-data.js',
   'aibic-ui.js',
+  'aibic-theme.js',
   'aibic-tts.js',
   'aibic-sync.js',
   'i18n-core.js',

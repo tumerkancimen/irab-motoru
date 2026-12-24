@@ -176,9 +176,10 @@
       '.aibic-lp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;padding:8px 4px}',
       '.aibic-lp-grid .aibic-lp-item{padding:7px 6px;font-size:12px;border:1px solid var(--lp-border,rgba(214,176,94,.18));justify-content:flex-start}',
       '.aibic-lp-grid .aibic-lp-tag{min-width:22px;font-size:10px}',
-      /* Light theme adaptation (irab-motoru / yds-yokdil-arapca) */
-      'html[data-theme="light"] .aibic-lp-btn,.lp-light .aibic-lp-btn{--lp-bg:rgba(255,253,248,.92);--lp-ink:#1D2E25;--lp-border:rgba(24,59,46,.22);--lp-accent:#183B2E;--lp-bg-hover:rgba(24,59,46,.08)}',
-      'html[data-theme="light"] .aibic-lp-menu,.lp-light .aibic-lp-menu{--lp-menu-bg:rgba(253,250,242,.98);--lp-menu-ink:#1D2E25;--lp-menu-border:rgba(24,59,46,.22);--lp-accent:#183B2E;--lp-item-hover:rgba(24,59,46,.07);--lp-item-active:rgba(24,59,46,.12);--lp-tag-bg:rgba(24,59,46,.1)}',
+      /* Aydınlık mod; koyu şerit ve fotoğraf üstündeki düğme karanlık hâliyle kalır */
+      'html[data-theme="light"] .aibic-lp-btn,.lp-light .aibic-lp-btn{--lp-bg:rgba(255,251,243,.92);--lp-ink:#2B1D12;--lp-border:rgba(66,44,24,.24);--lp-accent:#74400E;--lp-bg-hover:rgba(143,82,22,.10)}',
+      'html[data-theme="light"] :is(.brandbar,.on-ph) .aibic-lp-btn{--lp-bg:initial;--lp-ink:initial;--lp-border:initial;--lp-accent:initial;--lp-bg-hover:initial}',
+      'html[data-theme="light"] .aibic-lp-menu,html[data-theme="light"] .aibic-lp-grid,.lp-light .aibic-lp-menu{--lp-menu-bg:rgba(255,251,243,.98);--lp-menu-ink:#2B1D12;--lp-menu-border:rgba(66,44,24,.24);--lp-border:rgba(66,44,24,.20);--lp-accent:#74400E;--lp-item-hover:rgba(143,82,22,.08);--lp-item-active:rgba(143,82,22,.14);--lp-tag-bg:rgba(143,82,22,.11)}',
       /* Script-aware system font fallbacks (100% CSP & offline safe) */
       'html[lang="zh"] body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}',
       'html[lang="ja"] body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,sans-serif}',

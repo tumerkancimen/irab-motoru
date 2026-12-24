@@ -1,6 +1,6 @@
 // Aibic İ'râb Motoru - service worker
 // Yalnızca aynı origin statik dosyaları önbelleğe alır; dış API ve doğrulama isteklerine dokunmaz.
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const SHELL_CACHE = 'irab-shell-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'irab-runtime-' + CACHE_VERSION;
 
@@ -12,6 +12,7 @@ const SHELL_FILES = [
   './css/tc-walnut.css',
   './aibic-data.js',
   './aibic-ui.js',
+  './aibic-theme.js',
   './aibic-tts.js',
   './aibic-sync.js',
   './i18n-core.js',
