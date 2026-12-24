@@ -29,6 +29,7 @@
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://challenges.cloudflare.com https://generativelanguage.googleapis.com https://api.anthropic.com https://tumerkancimen.goatcounter.com https://uozgyrfdvfwffpwbgpbz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script src="aibic-theme.js?v=20261240"></script>
 <link rel="stylesheet" href="css/fonts.css">
 <script type="application/ld+json">
 {
@@ -51,7 +52,6 @@
   }
 }
 </script>
-<script>(function(){try{document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
 <style>
 /* Aibic İ'râb Motoru — Birleşik Yeşil-Altın Marka Sistemi (Aibic YDS Arapça ile birebir uyumlu) */
 :root{
@@ -271,7 +271,7 @@ footer a:hover{text-decoration:underline}
 #favBtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-bright)}
 .sync-row{display:flex;justify-content:flex-end;margin-top:8px}
 /* Klavye kullanıcıları için içeriğe atlama bağlantısı */
-.skip-link{position:fixed;top:12px;inset-inline-start:12px;z-index:10000;padding:12px 20px;border-radius:999px;background:var(--gold,var(--accent,#d8b15f));color:#0c0906;font:600 14px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;transform:translateY(-200%)}
+.skip-link{position:fixed;top:12px;inset-inline-start:12px;z-index:10000;padding:12px 20px;border-radius:999px;background:var(--gold,var(--accent,#d8b15f));color:var(--on-accent,#0c0906);font:600 14px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;transform:translateY(-200%)}
 .skip-link:focus-visible{transform:none;outline:2px solid #fff;outline-offset:2px}
 main:focus{outline:none}
 .aruz-tool>summary{cursor:pointer;min-height:36px;font-weight:700;color:var(--ink)}
@@ -282,7 +282,7 @@ main:focus{outline:none}
 .aruz-tool .warn{margin:10px 0}
 .aruz-feet{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.aruz-feet span{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px}.aruz-feet small{font:600 .85rem ui-monospace,monospace;direction:rtl;unicode-bidi:bidi-override;opacity:.8}
 </style>
-<link rel="stylesheet" href="css/tc-walnut.css?v=20261237">
+<link rel="stylesheet" href="css/tc-walnut.css?v=20261240">
 </head>
 <body>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
@@ -383,7 +383,7 @@ main:focus{outline:none}
 <script src="aibic-ui.js?v=20261239"></script>
 <script src="aibic-tts.js?v=20261231"></script>
 <script src="aibic-sync.js?v=20261237"></script>
-<script src="i18n-core.js?v=20261227"></script>
+<script src="i18n-core.js?v=20261240"></script>
 <script src="aruz.js?v=2"></script>
 <script>
 /* ---------- 17 Dil Desteği ---------- */
@@ -1347,7 +1347,7 @@ function syncTsVisibility(){
 function renderTurnstileWidget(){
   var host = $('irabTurnstile');
   if(!host || !window.turnstile || tsWidgetId !== null) return;
-  var dark = true; // walnut teması tek ve koyu
+  var dark = document.documentElement.dataset.theme !== 'light';
   tsWidgetId = window.turnstile.render('#irabTurnstile', {
     sitekey: TURNSTILE_SITEKEY,
     action: TURNSTILE_ACTION,
@@ -1690,33 +1690,6 @@ syncTsVisibility();
 renderHist();
 render();
 if(curLang !== 'tr') applyIrabLanguage(curLang);
-
-/* Ortak Aibic karanlık/açık tema anahtarı (YDS Kütüphanesi ile eşzamanlı) */
-(function(){
-  var ICO_M='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-  var ICO_S='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
-  function darkNow(){
-    var t=store('aibic-theme');
-    if(t==='dark')return true;
-    if(t==='light')return false;
-    return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
-  }
-  function sync(){
-    var b=$('themeBtn');if(!b)return;
-    var d=darkNow();
-    b.innerHTML=d?ICO_S:ICO_M;
-    b.setAttribute('aria-label',d?'Açık moda geç':'Karanlık moda geç');
-    b.title=d?'Açık moda geç':'Karanlık moda geç';
-  }
-  var btn=$('themeBtn');
-  if(btn)btn.addEventListener('click',function(){
-    var next=darkNow()?'light':'dark';
-    store('aibic-theme',next);
-    document.documentElement.dataset.theme=next;
-    sync();
-  });
-  sync();
-})();
 
 /* YDS Kütüphanesi / paylaşım bağlantısı (?q=...) desteği */
 (function(){
