@@ -189,6 +189,17 @@
       });
     }
 
+    // Arapça arayüzde Arapça etiket (it.ar); öteki dillerde varsayılan etiket kalır
+    function relabel() {
+      const ar = document.documentElement.lang === 'ar';
+      items.forEach(function (it) {
+        const span = nav.querySelector('button[data-bnav="' + it.id + '"] span');
+        if (span && it.ar) span.textContent = ar ? it.ar : it.label;
+      });
+    }
+    relabel();
+    new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
     return { el: nav, setActive: setActive };
   }
 
