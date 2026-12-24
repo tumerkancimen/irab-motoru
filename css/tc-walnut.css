@@ -57,6 +57,7 @@ html body .brandbar .contact a{border-color:transparent;background:transparent}
 html body .brandbar .contact a:hover{background:rgba(248,242,232,.09)}
 html body .tool-head{padding-top:clamp(22px,4vw,44px);padding-bottom:clamp(10px,1.6vw,18px);gap:8px}
 html body .tool-head h1{font-size:clamp(1.8rem,4.2vw,2.9rem);font-weight:600;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+html[dir="rtl"] body .tool-head h1,html body[dir="rtl"] .tool-head h1{letter-spacing:0;line-height:1.35}
 html body .tool-head p{font-size:clamp(.95rem,1.2vw,1.06rem);line-height:1.6;max-width:64ch;text-wrap:pretty}
 html body .tool-tab,html body nav.tabs a,html body .tabs button{border-radius:10px}
 html body .tool-tab:not([aria-selected="true"],.is-active){background:transparent;border-color:transparent}
