@@ -80,6 +80,27 @@
     }, 3400);
   }
 
+  /* Ortak düğmelerin Arapça arayüz karşılıkları; öteki dillerde Türkçe etiket kalır */
+  const AR_LABELS = { 'Menü': 'القائمة', 'Filtreler': 'التصفية', 'Uygula': 'تطبيق', 'Kapat': 'إغلاق', 'Aibic Araçları': 'أدوات Aibic', 'Bulut eşitleme için giriş yap →': 'سجّل الدخول للمزامنة السحابية ←' };
+  const labelOrig = new WeakMap();
+  function localizeLabels() {
+    const ar = document.documentElement.lang === 'ar';
+    document.querySelectorAll('.aibic-menu-btn span,.aibic-filter-trigger span,.aibic-sheet-head strong,.aibic-filter-foot button,.aibic-sync-badge a').forEach(function (el) {
+      if (el.children.length) return;
+      const now = el.textContent.trim();
+      if (AR_LABELS[now]) labelOrig.set(el, now);
+      const tr = labelOrig.get(el);
+      if (!tr) return;
+      const next = ar ? AR_LABELS[tr] : tr;
+      if (now !== next && (now === tr || now === AR_LABELS[tr])) el.textContent = next;
+    });
+  }
+  new MutationObserver(localizeLabels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('DOMContentLoaded', function () {
+    localizeLabels();
+    new MutationObserver(localizeLabels).observe(document.body, { childList: true, subtree: true });
+  });
+
   /* 768 px altı Üst Başlık "Menü" düğmesi ve açılır paneli */
   function initHeaderMenu(opts) {
     opts = opts || {};
