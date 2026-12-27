@@ -1,7 +1,7 @@
 {
  "aciklama": "İ'râb Motoru için beklenen çözümlemeler. 'biri' alanındaki ifadelerden en az biri ve 'hal' motorun irab_ar metninde geçmeli.",
- "onay": false,
- "onay_notu": "Beklenen cevaplar Claude tarafından yazıldı; Tümerkan Çimen onaylayınca true yapılacak.",
+ "onay": true,
+ "onay_notu": "Beklenen cevapları Claude yazdı, Tümerkan Çimen 27 Aralık 2026'da onayladı. Ayrıntılar: 11. cümlede يوم mef'ûlün fîh (zarf); 20. cümlede رجل lâ'nın ismi, feth üzere mebnî, nasb mahallinde; 23. cümlede زيدا birinci, كريما ikinci mef'ûl.",
  "cumleler": [
   {
    "no": 1,
