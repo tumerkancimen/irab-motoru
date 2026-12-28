@@ -80,3 +80,22 @@ html body :is(.g-cat-tag,.mini-tag,.read-sub,.w-cat-line,.w-syns-lbl,.f-cat){fon
 html body ::selection{background:color-mix(in srgb,var(--gold) 34%,transparent)}
 html body{accent-color:var(--accent);scrollbar-color:var(--border-strong) transparent}
 @media (prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---- Dokunma ve erişim (2026-12-28): basınca anında tepki, parmağa göre hedef, iPhone'da yazarken büyümeyen kutu ---- */
+html body :is(button,summary,select,label,a[class*="btn"]){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body :is(button:not(:disabled),a[class*="btn"]):active{scale:.98;filter:brightness(1.12)}
+html body summary:active{filter:brightness(1.12)}
+html body :is(.aibic-sheet-panel,.sheet-panel){overscroll-behavior:contain;transition-timing-function:cubic-bezier(.32,.72,0,1);transition-duration:.28s}
+html body :is(.aibic-sheet-panel,.sheet-panel):focus{outline:none}
+html body :is(.aibic-sheet-grip,.sheet-grip){display:grid;place-items:center;width:auto;height:28px;margin:-8px 0 2px;border-radius:0;background:none;touch-action:none;cursor:grab}
+html body :is(.aibic-sheet-grip,.sheet-grip)::before{content:"";width:42px;height:4px;border-radius:4px;background:var(--line)}
+html body .aibic-sheet-head{touch-action:none}
+@media (pointer:coarse){
+  html body :is(.inp,.ab-search){font-size:16px}
+  html body :is(.brandbar .brand,.aibic-menu-btn,.theme-btn,.aibic-filter-trigger,.pill-btn,.inp,.ab-btn,.aibic-sheet-x,button.small){min-height:44px}
+  html body :is(.eco-links .theme-btn,.aibic-sheet-x){width:44px}
+  html body :is(.aibic-lp-btn,.g-spk-btn,.w-mini-btn,.filter-btn){min-height:40px}
+  html body .w-mini-btn{min-width:40px;justify-content:center}
+}
+@media (max-width:340px){html body .aibic-menu-btn span{display:none}}
+@media (prefers-reduced-motion:reduce){html body :is(button,a[class*="btn"]):active{scale:none}}

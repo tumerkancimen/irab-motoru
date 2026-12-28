@@ -101,6 +101,118 @@
     new MutationObserver(localizeLabels).observe(document.body, { childList: true, subtree: true });
   });
 
+  /* Kart kaydırma: kart parmağı izler; sola ya da sağa yeterince çekilir veya fırlatılırsa kart gider, yoksa yerine döner */
+  function swipe(el, onLeft, onRight, ok) {
+    let s = null, moved = false;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.style.touchAction = 'pan-y';
+    el.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (e.button || !e.isPrimary || e.target.closest('button,a') || (ok && !ok())) return;
+      s = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dx: 0, on: false };
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { s = null; return; }
+        if (Math.abs(dx) < 10) return;
+        s.on = moved = true;
+        s.x = s.lx = e.clientX; s.lt = e.timeStamp;
+        el.setPointerCapture(e.pointerId);
+        return;
+      }
+      const dt = e.timeStamp - s.lt;
+      if (dt > 0) { s.v = 0.6 * (e.clientX - s.lx) / dt + 0.4 * s.v; s.lx = e.clientX; s.lt = e.timeStamp; }
+      s.dx = dx;
+      el.style.translate = dx + 'px';
+    });
+    function drop(e) {
+      if (!s || e.pointerId !== s.id) return;
+      const d = s.dx, v = e.timeStamp - s.lt > 80 ? 0 : s.v, end = d + v * 150, on = s.on;
+      s = null;
+      if (!on) return;
+      const go = e.type !== 'pointercancel' && Math.abs(end) > 80 && end * d > 0;
+      const done = function () { el.style.translate = ''; if (go) (end < 0 ? onLeft : onRight)(); };
+      if (calm || !el.animate) return done();
+      const a = go
+        ? el.animate([{ translate: d + 'px', opacity: 1 }, { translate: (end < 0 ? -1 : 1) * (Math.abs(d) + 220) + 'px', opacity: 0 }], { duration: 150, easing: 'ease-out' })
+        : el.animate([{ translate: d + 'px' }, { translate: '0px' }], { duration: 280, easing: 'cubic-bezier(.32,.72,0,1)' });
+      if (!go) el.style.translate = '';
+      a.onfinish = go ? done : null;
+    }
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+    el.addEventListener('click', function (e) { if (moved) { moved = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+
+  /* Alttan açılan panelin ortak davranışı: aşağı çekince kapanır, odak içeride kalır, kapanırken yeniden açılabilir */
+  function sheetKit(sheet, onClass, afterClose) {
+    const panel = sheet.querySelector('[role="dialog"]');
+    let timer = 0, opener = null, drag = null;
+    panel.tabIndex = -1;
+    panel.setAttribute('aria-modal', 'true');
+    function isOpen() { return !sheet.hidden && sheet.classList.contains(onClass); }
+    function clearDrag() { panel.style.transition = ''; panel.style.transform = ''; }
+    function open() {
+      clearTimeout(timer);
+      if (!isOpen()) opener = document.activeElement;
+      sheet.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      panel.getBoundingClientRect(); /* geçişin baştan başlaması için */
+      sheet.classList.add(onClass);
+      panel.focus({ preventScroll: true });
+    }
+    function close() {
+      if (!isOpen()) return;
+      sheet.classList.remove(onClass);
+      clearDrag();
+      document.documentElement.style.overflow = '';
+      if (opener && opener.focus && sheet.contains(document.activeElement)) opener.focus({ preventScroll: true });
+      if (afterClose) afterClose();
+      clearTimeout(timer);
+      timer = setTimeout(function () { sheet.hidden = true; }, 280);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') return close();
+      if (e.key !== 'Tab') return;
+      const f = [].filter.call(panel.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex="0"]'), function (x) { return !x.disabled && x.offsetParent; });
+      if (!f.length) return e.preventDefault();
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (a === first || a === panel)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (a === last || !panel.contains(a))) { e.preventDefault(); first.focus(); }
+    });
+    panel.addEventListener('pointerdown', function (e) {
+      if (!isOpen() || e.button || e.target.closest('button,a,input,select') || !e.target.closest('.aibic-sheet-grip,.sheet-grip,.aibic-sheet-head')) return;
+      const m = getComputedStyle(panel).transform; /* hareket hâlindeyken tutulursa o anki yerinden sürer */
+      drag = { id: e.pointerId, y: e.clientY, base: m === 'none' ? 0 : new DOMMatrix(m).m42, dy: 0, v: 0, ly: e.clientY, lt: e.timeStamp };
+      drag.dy = drag.base;
+      panel.setPointerCapture(e.pointerId);
+      panel.style.transition = 'none';
+      panel.style.transform = 'translateY(' + drag.dy + 'px)';
+    });
+    panel.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const raw = drag.base + e.clientY - drag.y, dt = e.timeStamp - drag.lt;
+      drag.dy = raw < 0 ? raw * 0.12 : raw;
+      if (dt > 0) { drag.v = 0.6 * (e.clientY - drag.ly) / dt + 0.4 * drag.v; drag.ly = e.clientY; drag.lt = e.timeStamp; }
+      panel.style.transform = 'translateY(' + drag.dy + 'px)';
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const v = e.timeStamp - drag.lt > 80 ? 0 : drag.v, end = drag.dy + v * 180, cancelled = e.type === 'pointercancel';
+      drag = null;
+      panel.style.transition = '';
+      panel.getBoundingClientRect();
+      if (!cancelled && (end > panel.offsetHeight * 0.4 || v > 0.5)) close();
+      else panel.style.transform = '';
+    }
+    panel.addEventListener('pointerup', drop);
+    panel.addEventListener('pointercancel', drop);
+    return { open: open, close: close, isOpen: isOpen };
+  }
+
   /* 768 px altı Üst Başlık "Menü" düğmesi ve açılır paneli */
   function initHeaderMenu(opts) {
     opts = opts || {};
@@ -152,25 +264,18 @@
       '</div>';
     document.body.appendChild(sheet);
 
+    const kit = sheetKit(sheet, 'is-on', function () { menuBtn.setAttribute('aria-expanded', 'false'); });
     function openSheet() {
-      sheet.hidden = false;
-      requestAnimationFrame(function () { sheet.classList.add('is-on'); });
       menuBtn.setAttribute('aria-expanded', 'true');
+      kit.open();
     }
-    function closeSheet() {
-      sheet.classList.remove('is-on');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      setTimeout(function () { sheet.hidden = true; }, 200);
-    }
+    const closeSheet = kit.close;
 
     menuBtn.addEventListener('click', function () {
-      if (sheet.hidden) openSheet(); else closeSheet();
+      if (kit.isOpen()) closeSheet(); else openSheet();
     });
     sheet.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) closeSheet();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !sheet.hidden) closeSheet();
     });
   }
 
@@ -260,6 +365,7 @@
     document.body.appendChild(sheet);
     const body = sheet.querySelector('.aibic-filter-body');
 
+    const kit = sheetKit(sheet, 'is-on');
     const mq = window.matchMedia('(max-width: 768px)');
     function syncPlacement() {
       if (mq.matches) {
@@ -270,7 +376,7 @@
         placeholders.forEach(function (item) {
           if (item.ph.parentNode) item.ph.parentNode.insertBefore(item.node, item.ph.nextSibling);
         });
-        sheet.classList.remove('is-on');
+        kit.close();
         sheet.hidden = true;
       }
     }
@@ -278,21 +384,11 @@
     if (mq.addEventListener) mq.addEventListener('change', syncPlacement);
     else if (mq.addListener) mq.addListener(syncPlacement);
 
-    function open() {
-      sheet.hidden = false;
-      requestAnimationFrame(function () { sheet.classList.add('is-on'); });
-    }
-    function close() {
-      sheet.classList.remove('is-on');
-      setTimeout(function () { sheet.hidden = true; }, 200);
-    }
+    const open = kit.open, close = kit.close;
 
     trigger.addEventListener('click', open);
     sheet.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) close();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !sheet.hidden) close();
     });
 
     return { trigger: trigger, sheet: sheet, open: open, close: close };
@@ -303,6 +399,8 @@
     toast: toast,
     initHeaderMenu: initHeaderMenu,
     initBottomNav: initBottomNav,
-    initFilterSheet: initFilterSheet
+    initFilterSheet: initFilterSheet,
+    sheetKit: sheetKit,
+    swipe: swipe
   };
 })(window);
