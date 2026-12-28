@@ -104,6 +104,8 @@
     /* Dil değişince düğmenin adı da değişsin */
     new MutationObserver(syncButtons).observe(root, { attributes: true, attributeFilter: ['lang'] });
   }
+  /* iPhone, basılı görünümü (:active) yalnız sayfada bir dokunma dinleyicisi varsa gösterir */
+  document.addEventListener('touchstart', function () {}, { passive: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 

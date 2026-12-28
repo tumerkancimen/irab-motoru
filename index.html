@@ -29,7 +29,7 @@
 <link rel="preload" href="fonts/noto-naskh-arabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://irab-motoru.tcimen-jo.workers.dev https://challenges.cloudflare.com https://generativelanguage.googleapis.com https://api.anthropic.com https://tumerkancimen.goatcounter.com https://uozgyrfdvfwffpwbgpbz.supabase.co https://panel.tumerkancimen.com; base-uri 'none'; form-action 'none'; object-src 'none'">
-<script src="aibic-theme.js?v=20261240"></script>
+<script src="aibic-theme.js?v=20261250"></script>
 <link rel="stylesheet" href="css/fonts.css">
 <script type="application/ld+json">
 {
@@ -283,7 +283,7 @@ main:focus{outline:none}
 .aruz-tool .warn{margin:10px 0}
 .aruz-feet{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.aruz-feet span{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px}.aruz-feet small{font:600 .85rem ui-monospace,monospace;direction:rtl;unicode-bidi:bidi-override;opacity:.8}
 </style>
-<link rel="stylesheet" href="css/tc-walnut.css?v=20261241">
+<link rel="stylesheet" href="css/tc-walnut.css?v=20261250">
 </head>
 <body>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
@@ -381,7 +381,7 @@ main:focus{outline:none}
 </main>
 
 <script src="aibic-data.js?v=20261230"></script>
-<script src="aibic-ui.js?v=20261242"></script>
+<script src="aibic-ui.js?v=20261250"></script>
 <script src="aibic-tts.js?v=20261231"></script>
 <script src="aibic-sync.js?v=20261237"></script>
 <script src="i18n-core.js?v=20261240"></script>
@@ -879,13 +879,13 @@ function viewIrab(d){
   var ogeler = arr(d.cumle_ogeleri);
   if(ogeler.length){
     h += '<div class="card"><h2>'+esc(T('sentenceParts'))+'</h2><div class="rel-grid">' + ogeler.map(function(o){
-      return '<div class="rel-chip"><b>'+esc(o.oge)+':</b> <span class="ar-inline">'+esc(o.metin)+'</span>'+(o.aciklama?' <span class="meta">('+esc(o.aciklama)+')</span>':'')+'</div>';
+      return '<div class="rel-chip"><b>'+esc(o.oge)+':</b> <span class="ar-inline" lang="ar">'+esc(o.metin)+'</span>'+(o.aciklama?' <span class="meta">('+esc(o.aciklama)+')</span>':'')+'</div>';
     }).join('') + '</div></div>';
   }
 
   arr(d.kelimeler).forEach(function(w){
     var parts = arr(w.parcalar);
-    h += '<div class="card word"><h3><span class="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3>';
+    h += '<div class="card word"><h3><span class="ar" lang="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3>';
     h += '<div class="parts">'+parts.map(function(p,i){
       return '<div class="part" style="--c:var(--p'+(i%6)+')"><div class="m">'+esc(p.metin)+'</div>' +
         (state.mode!=='simple'?'<div class="e">'+esc(p.etiket_ar)+'</div>':'') +
@@ -905,23 +905,23 @@ function viewIrab(d){
   var vec = arr(d.vecihler);
   if(vec.length){
     h += '<div class="card"><h2>'+esc(T('altIrab'))+'</h2>' + vec.map(function(v){
-      return '<div class="item"><div><span class="ar-inline">'+esc(v.kelime)+'</span> '+pill(v.guven)+'</div><div>'+esc(v.vecih_tr)+'</div></div>';
+      return '<div class="item"><div><span class="ar-inline" lang="ar">'+esc(v.kelime)+'</span> '+pill(v.guven)+'</div><div>'+esc(v.vecih_tr)+'</div></div>';
     }).join('') + '</div>';
   }
   return h || '<div class="card empty">'+esc(T('noWordFound'))+'</div>';
 }
 function viewSarf(d){
   return arr(d.kelimeler).map(function(w){
-    return '<div class="card word"><h3><span class="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3><table>'+
+    return '<div class="card word"><h3><span class="ar" lang="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3><table>'+
       row(T('lblRoot'),w.kok,true)+row(T('lblPattern'),w.vezin,true)+row(T('lblForm'),w.bab)+row(T('lblConj'),w.tasrif,true)+row(T('lblWordType'),w.kelime_turu)+
       '</table><table>'+arr(w.parcalar).map(function(p){
-        return '<tr><th class="ar-inline">'+esc(p.metin)+'</th><td>'+esc(p.tur)+' · '+esc(p.etiket_tr)+'</td></tr>';
+        return '<tr><th class="ar-inline" lang="ar">'+esc(p.metin)+'</th><td>'+esc(p.tur)+' · '+esc(p.etiket_tr)+'</td></tr>';
       }).join('')+'</table></div>';
   }).join('') || '<div class="card empty">'+esc(T('noWordFound'))+'</div>';
 }
 function viewAnlam(d){
   return arr(d.kelimeler).map(function(w){
-    return '<div class="card word"><h3><span class="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3><table>'+
+    return '<div class="card word"><h3><span class="ar" lang="ar">'+esc(w.yuzey)+'</span><span>'+pill(w.guven)+'</span></h3><table>'+
       row(T('lblRootMean'),w.anlam_kok_tr)+row(T('lblCtxMean'),w.anlam_baglam_tr)+row(T('lblSemField'),w.anlam_alani)+
       row(T('lblSyn'),w.es_anlamlilar,true)+row(T('lblAnt'),w.zit,true)+row(T('lblRel'),w.ilgili,true)+
       '</table></div>';
@@ -933,7 +933,7 @@ function belagatBlock(title, items){
   if(!items.length) return h+'<div class="empty">'+esc(T('notDetected'))+'</div></div>';
   h += items.map(function(x){
     return '<div class="item"><div><b>'+esc(x.baslik)+'</b> '+pill(x.guven)+'</div>'+
-      (x.delil?'<div class="ar-inline">'+esc(x.delil)+'</div>':'')+
+      (x.delil?'<div class="ar-inline" lang="ar">'+esc(x.delil)+'</div>':'')+
       '<div>'+esc(x.aciklama_tr)+'</div></div>';
   }).join('');
   return h+'</div>';
